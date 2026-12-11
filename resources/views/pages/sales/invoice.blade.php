@@ -60,7 +60,7 @@
         .company-info {
             display: table-cell;
             width: 60%;
-            vertical-align: bottom;
+            vertical-align: middle;
         }
 
         .company-info h1 {
@@ -81,7 +81,7 @@
             display: table-cell;
             width: 40%;
             text-align: right;
-            vertical-align: bottom;
+            vertical-align: middle;
         }
 
         .title-box h2 {
@@ -98,6 +98,102 @@
             border: 1.5px solid #000;
             padding: 4px 10px;
         }
+
+        .header-logo {
+            width: 92px;
+            height: auto;
+            display: inline-block;
+            object-fit: contain;
+        }
+
+        .subheader-container {
+            width: 100%;
+            margin-bottom: 12px;
+            display: table;
+        }
+
+        .subheader-title {
+            display: table-cell;
+            width: 55%;
+            vertical-align: top;
+            font-size: 18px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .subheader-meta {
+            display: table-cell;
+            width: 45%;
+            vertical-align: top;
+        }
+
+        .subheader-meta .meta-row {
+            display: table;
+            width: 100%;
+            margin-bottom: 3px;
+            font-size: 13px;
+        }
+
+        .subheader-meta .meta-label {
+            display: table-cell;
+            width: 92px;
+            font-weight: normal;
+        }
+
+        .subheader-meta .meta-sep {
+            display: table-cell;
+            width: 14px;
+            text-align: center;
+        }
+
+        .subheader-meta .meta-value {
+            display: table-cell;
+            font-weight: bold;
+        }
+
+        .customer-info {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .customer-info .info-row {
+            margin-bottom: 4px;
+            display: table;
+            width: 100%;
+        }
+
+        .customer-info .info-label {
+            display: table-cell;
+            width: 140px;
+            font-size: 13px;
+        }
+
+        .customer-info .info-separator {
+            display: table-cell;
+            width: 15px;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .customer-info .info-value {
+            display: table-cell;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .currency-wrap {
+            display: inline-flex;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .currency-rp { flex: 0 0 auto; }
+        .currency-val { flex: 1 1 auto; text-align: right; }
+
+        .sign-table-2col td { width: 50%; }
+        .sign-hormat { min-height: 18px; font-weight: normal; }
+        .sign-role { margin-top: 2px; }
 
         /* =========================
            INFO SECTION
@@ -301,14 +397,15 @@
     ?: '-';
     $salesOrDriver = $sale->sales?->nama_sales ?: '-';
     $netTotal = max(0, (int) $sale->total_belanja - (int) ($sale->refund_total ?? 0));
+    $tanggalIndo = optional($sale->tgl_transaksi)->locale('id')->translatedFormat('j F Y') ?: '-';
     @endphp
 
     @for($copy = 0; $copy < $maxCopies; $copy++) 
     <div class="page {{ $copy < $maxCopies - 1 ? 'page-break' : '' }}">
 
-        <!-- HEADER -->
+        @if(isset($type) && $type === 'khusus')
+        <!-- HEADER KHUSUS (TIDAK DIUBAH) -->
         <div class="header-container">
-            @if(isset($type) && $type === 'khusus')
             <div class="company-info">
                 <h1>39</h1>
             </div>
@@ -316,22 +413,32 @@
                 <h2 style="text-transform: none;">faktur / surat jalan</h2>
                 <div class="doc-number" style="text-transform: none;">no: {{ $sale->no_invoice }}</div>
             </div>
-            @else
+        </div>
+        @else
+        <!-- HEADER FAKTUR UMUM -->
+        <div class="header-container">
             <div class="company-info">
-                <h1>Toko Bangunan 39</h1>
-                <p>
-                    Jl. Pramuka Cikondang Kota Sukabumi<br>
-                    Telp: 085659599869
-                </p>
+                <h1>TOKO BANGUNAN INDOSATU CIBOLANG</h1>
+                <p>Alamat : Jl. Raya cibolang cisaat kab. Sukabumi</p>
+                <p>No tlp : 0857-2290-9552</p>
             </div>
             <div class="title-box">
-                <h2>Faktur / Surat Jalan</h2>
-                <div class="doc-number">No. {{ $sale->no_invoice }}</div>
+                <img src="{{ asset('logo.png') }}" alt="Logo Toko Bangunan Indosatu" class="header-logo">
             </div>
-            @endif
         </div>
 
-        <!-- INFO PELANGGAN & TRANSAKSI -->
+        <!-- SUB-HEADER & META FAKTUR -->
+        <div class="subheader-container">
+            <div class="subheader-title">FAKTUR PENJUALAN</div>
+            <div class="subheader-meta">
+                <div class="meta-row"><span class="meta-label">NO FAKTUR</span><span class="meta-sep">:</span><span class="meta-value">{{ $sale->no_invoice }}</span></div>
+                <div class="meta-row"><span class="meta-label">TANGGAL</span><span class="meta-sep">:</span><span class="meta-value">{{ $tanggalIndo }}</span></div>
+            </div>
+        </div>
+        @endif
+
+        @if(isset($type) && $type === 'khusus')
+        <!-- INFO PELANGGAN & TRANSAKSI (KHUSUS, TIDAK DIUBAH) -->
         <div class="info-container">
             <div class="info-group">
                 <div class="info-heading">Data Pelanggan</div>
@@ -353,13 +460,6 @@
                     <span class="info-separator">:</span>
                     <span class="info-value">{{ $salesOrDriver }}</span>
                 </div>
-                @if(!isset($type) || $type !== 'khusus')
-                <div class="info-row">
-                    <span class="info-label">Pembayaran</span>
-                    <span class="info-separator">:</span>
-                    <span class="info-value">{{ $sale->metode_bayar ?: '-' }} / {{ $sale->status ?: '-' }}</span>
-                </div>
-                @endif
                 <div class="info-row">
                     <span class="info-label">Tanggal</span>
                     <span class="info-separator">:</span>
@@ -367,8 +467,24 @@
                 </div>
             </div>
         </div>
+        @else
+        <!-- INFO PELANGGAN (FAKTUR UMUM) -->
+        <div class="customer-info">
+            <div class="info-row">
+                <span class="info-label">NAMA PELANGGAN</span>
+                <span class="info-separator">:</span>
+                <span class="info-value">{{ $sale->nama_pelanggan ?: '-' }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">ALAMAT</span>
+                <span class="info-separator">:</span>
+                <span class="info-value">{{ $customerAddress }}</span>
+            </div>
+        </div>
+        @endif
 
-        <!-- TABEL BARANG -->
+        @if(isset($type) && $type === 'khusus')
+        <!-- TABEL BARANG (KHUSUS, TIDAK DIUBAH) -->
         <table class="content-table">
             <thead>
                 <tr>
@@ -399,23 +515,7 @@
             </tbody>
         </table>
 
-        <!-- CATATAN PEMBAYARAN (BLOK TERPISAH) -->
-        @if(!isset($type) || $type !== 'khusus')
-        <div class="notes-box">
-            <div class="notes-label">Catatan Pembayaran</div>
-            <p>Transfer dapat dilakukan ke rekening berikut:</p>
-            <p>BCA: <strong>3770322099</strong> a/n <strong>RIZKY FACHREZA</strong></p>
-            <p>BRI: <strong>009201112697508</strong> a/n <strong>RIZKY FACHREZA</strong></p>
-
-            @if(($sale->refund_total ?? 0) > 0)
-            <p class="refund-note">
-                * Nilai refund: <strong>Rp {{ number_format((int) $sale->refund_total, 0, ',', '.') }}</strong>
-            </p>
-            @endif
-        </div>
-        @endif
-
-        <!-- TANDA TANGAN (BLOK TERPISAH DI PALING BAWAH) -->
+        <!-- TANDA TANGAN (KHUSUS, TIDAK DIUBAH) -->
         <div class="sign-section">
             <table class="sign-table">
                 <tr>
@@ -432,11 +532,76 @@
                     <td>
                         Disiapkan Oleh,
                         <div class="space"></div>
-                        <div class="line">Kasir TB 39</div>
+                        <div class="line">Kasir TB INDOSATU</div>
                     </td>
                 </tr>
             </table>
         </div>
+        @else
+        <!-- TABEL BARANG (FAKTUR UMUM) -->
+        <table class="content-table">
+            <thead>
+                <tr>
+                    <th style="width: 5%">NO</th>
+                    <th style="width: 40%" class="left">ITEM</th>
+                    <th style="width: 9%">QTY</th>
+                    <th style="width: 12%">SATUAN</th>
+                    <th style="width: 16%" class="right">HARGA</th>
+                    <th style="width: 18%" class="right">JUMLAH</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($sale->details as $i => $detail)
+                <tr>
+                    <td class="center">{{ $i + 1 }}</td>
+                    <td>{{ $detail->product?->nama_barang ?? $detail->kode_barang }}</td>
+                    <td class="center">{{ format_qty($detail->qty) }}</td>
+                    <td class="center">{{ $detail->product?->satuan ?? 'Unit' }}</td>
+                    <td class="right"><span class="currency-wrap"><span class="currency-rp">Rp</span><span class="currency-val">{{ number_format((int) $detail->harga_jual, 0, ',', '.') }}</span></span></td>
+                    <td class="right"><span class="currency-wrap"><span class="currency-rp">Rp</span><span class="currency-val">{{ number_format((int) $detail->subtotal, 0, ',', '.') }}</span></span></td>
+                </tr>
+                @endforeach
+
+                <tr class="total-row">
+                    <td colspan="5" class="right">TOTAL</td>
+                    <td class="right"><span class="currency-wrap"><span class="currency-rp">Rp</span><span class="currency-val">{{ number_format((int) $sale->total_belanja, 0, ',', '.') }}</span></span></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- CATATAN PEMBAYARAN -->
+        <div class="notes-box">
+            <div class="notes-label">Catatan Pembayaran</div>
+            <p>Transfer dapat dilakukan ke rekening berikut:</p>
+            <p>BCA: <strong>1234567890</strong> | BRI: <strong>0987654321</strong> | Atas nama <strong>NAMA LENGKAP</strong></p>
+
+            @if(($sale->refund_total ?? 0) > 0)
+            <p class="refund-note">
+                * Nilai refund: <strong>Rp {{ number_format((int) $sale->refund_total, 0, ',', '.') }}</strong>
+            </p>
+            @endif
+        </div>
+
+        <!-- TANDA TANGAN (2 KOLOM) -->
+        <div class="sign-section">
+            <table class="sign-table sign-table-2col">
+                <tr>
+                    <td>
+                        <div class="sign-hormat">HORMAT KAMI,</div>
+                        <div class="sign-role">Yang Menyerahkan</div>
+                        <div class="space"></div>
+                        <div class="line">(_____________________)</div>
+                    </td>
+                    <td>
+                        <div class="sign-hormat">&nbsp;</div>
+                        <div class="sign-role">Yang Menerima</div>
+                        <div class="space"></div>
+                        <div class="line">(_____________________)</div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        @endif
     </div>
     @endfor
 

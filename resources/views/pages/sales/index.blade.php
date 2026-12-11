@@ -87,17 +87,18 @@
                     </td>
 
                     <td class="px-4 py-4 whitespace-nowrap font-mono text-mono-sm font-medium tabular-nums">
-                        {{ optional($history->tgl_transaksi)->format('d M Y H:i') }}
+                        {{ optional($history->tgl_transaksi)->format('d M Y') }}
                     </td>
 
                     <td class="px-4 py-4 font-body text-body-md font-normal text-on-surface">
                         <p class="font-label text-label-md text-on-surface whitespace-nowrap">{{ $history->nama_pelanggan }}</p>
-                        <p class="font-body text-body-sm text-on-surface-variant whitespace-nowrap">{{ $history->cashier_name ?: '-' }}</p>
+                        <!-- <p class="font-body text-body-sm text-on-surface-variant whitespace-nowrap">{{ $history->cashier_name ?: '-' }}</p> -->
                     </td>
 
                     <td class="px-4 py-4 whitespace-nowrap font-body text-body-md font-normal text-on-surface-variant">
-                        {{ $history->tipe_pelanggan }}
+                        {{ \Illuminate\Support\Str::title($history->tipe_pelanggan) }}
                     </td>
+
 
                     <td class="px-4 py-4 text-right whitespace-nowrap font-mono text-mono-sm font-medium tabular-nums">
                         Rp {{ number_format((int) $history->total_belanja, 0, ',', '.') }}

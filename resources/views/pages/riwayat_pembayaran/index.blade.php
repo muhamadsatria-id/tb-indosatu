@@ -15,7 +15,7 @@
                 <p class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Total Pembayaran</p>
                 <p class="font-headline text-headline-lg text-on-surface tabular-nums mt-1">{{ number_format($totalPembayaran, 0, ',', '.') }} Transaksi</p>
             </div>
-            <div class="w-11 h-11 rounded bg-secondary-container text-on-secondary-container flex items-center justify-center shrink-0">
+            <div class="w-11 h-11 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined text-[22px]">receipt_long</span>
             </div>
         </div>
@@ -24,7 +24,7 @@
                 <p class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Total Nominal</p>
                 <p class="font-headline text-headline-lg text-on-surface tabular-nums mt-1">Rp {{ number_format($totalNominal, 0, ',', '.') }}</p>
             </div>
-            <div class="w-11 h-11 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+            <div class="w-11 h-11 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined text-[22px]">payments</span>
             </div>
         </div>

@@ -27,8 +27,16 @@ class ReportController extends Controller
         $databaseReady = Schema::hasTable('tbl_penjualan') && Schema::hasTable('tbl_penjualan_detail') && Schema::hasTable('tbl_barang');
 
         if (! $databaseReady) {
+            $emptyTransactions = new \Illuminate\Pagination\LengthAwarePaginator(
+                collect(),
+                0,
+                $filters['per_page'],
+                1,
+                ['path' => $request->url(), 'query' => $request->query()]
+            );
+
             return view('pages.reports.index', array_merge($filters, [
-                'transactions' => collect(),
+                'transactions' => $emptyTransactions,
                 'totalOmset' => 0,
                 'totalModal' => 0,
                 'totalLabaKotor' => 0,
@@ -39,7 +47,24 @@ class ReportController extends Controller
             ]));
         }
 
-        return view('pages.reports.index', array_merge($filters, $this->getReportData($filters), [
+        $reportData = $this->getReportData($filters);
+        $allTransactions = $reportData['transactions'] instanceof \Illuminate\Support\Collection
+            ? $reportData['transactions']
+            : collect($reportData['transactions']);
+
+        $page = max(1, (int) $request->input('page', 1));
+        $perPage = $filters['per_page'];
+        $total = $allTransactions->count();
+        $items = $allTransactions->forPage($page, $perPage)->values();
+        $reportData['transactions'] = new \Illuminate\Pagination\LengthAwarePaginator(
+            $items,
+            $total,
+            $perPage,
+            $page,
+            ['path' => $request->url(), 'query' => $request->query()]
+        );
+
+        return view('pages.reports.index', array_merge($filters, $reportData, [
             'databaseReady' => true,
         ]));
     }
@@ -507,6 +532,9 @@ class ReportController extends Controller
 
         $kategoriPelanggan = strtolower((string) $request->input('kategori_pelanggan', 'all'));
         $metodeBayar = strtolower((string) $request->input('metode_bayar', 'all'));
+        $perPage = in_array((int) $request->input('per_page', 20), [20, 50, 100], true)
+            ? (int) $request->input('per_page', 20)
+            : 20;
 
         return [
             'defaultStartDate' => $defaultStartDate,
@@ -515,6 +543,7 @@ class ReportController extends Controller
             'endDate' => $endDate,
             'kategoriPelanggan' => in_array($kategoriPelanggan, ['all', 'user', 'toko', 'sales'], true) ? $kategoriPelanggan : 'all',
             'metodeBayar' => in_array($metodeBayar, ['all', 'cash', 'tempo'], true) ? $metodeBayar : 'all',
+            'per_page' => $perPage,
         ];
     }
 

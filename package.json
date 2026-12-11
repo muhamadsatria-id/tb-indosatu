@@ -19,7 +19,7 @@
         "tailwindcss": "^4.3.0",
         "vite": "^7.0.7"
     },
-    "name": "laravel_pos",
+    "name": "tb_indosatu_pos",
     "version": "1.0.0",
     "description": "",
     "main": "postcss.config.js",

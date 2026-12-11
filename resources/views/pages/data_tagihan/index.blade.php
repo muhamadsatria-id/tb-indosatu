@@ -41,7 +41,7 @@
         <article class="h-full bg-surface-container-lowest border border-outline-variant rounded-md p-md flex flex-col justify-between gap-md">
             <header class="flex items-center justify-between gap-2">
                 <h2 class="font-label text-label-md text-on-surface-variant uppercase tracking-wider">Nominal Tagihan Dibawa</h2>
-                <span class="w-8 h-8 rounded-sm bg-warning-container text-on-warning-container inline-flex items-center justify-center shrink-0">
+                <span class="w-8 h-8 rounded-sm bg-primary text-on-primary inline-flex items-center justify-center shrink-0">
                     <span class="material-symbols-outlined text-[18px]">pending_actions</span>
                 </span>
             </header>
@@ -54,7 +54,7 @@
         <article class="h-full bg-surface-container-lowest border border-outline-variant rounded-md p-md flex flex-col justify-between gap-md">
             <header class="flex items-center justify-between gap-2">
                 <h2 class="font-label text-label-md text-on-surface-variant uppercase tracking-wider">Total Setoran Terkumpul</h2>
-                <span class="w-8 h-8 rounded-sm bg-success-container text-on-success-container inline-flex items-center justify-center shrink-0">
+                <span class="w-8 h-8 rounded-sm bg-primary text-on-primary inline-flex items-center justify-center shrink-0">
                     <span class="material-symbols-outlined text-[18px]">payments</span>
                 </span>
             </header>

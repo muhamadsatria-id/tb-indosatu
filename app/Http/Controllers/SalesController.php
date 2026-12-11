@@ -1283,6 +1283,7 @@ class SalesController extends Controller
             'sales_id' => ['nullable', 'integer'],
             'metode_bayar' => ['required', 'in:CASH,TEMPO'],
             'jatuh_tempo' => ['nullable', 'date'],
+            'tgl_transaksi' => ['nullable', 'date'],
             'kode_barang' => ['required', 'array', 'min:1'],
             'kode_barang.*' => ['required', 'string', 'max:255', 'distinct'],
             'qty' => ['required', 'array', 'min:1'],
@@ -1424,8 +1425,12 @@ class SalesController extends Controller
                 $cashierName = $user?->nama_lengkap ?: $user?->username ?: 'Kasir';
                 $status = $metodeBayar === 'CASH' ? 'Lunas' : 'Tempo';
                 $sisaPiutang = $metodeBayar === 'TEMPO' ? $totalBelanja : 0;
+                $tglTransaksi = $request->filled('tgl_transaksi')
+                    ? \Carbon\Carbon::parse($request->input('tgl_transaksi'))->startOfDay()
+                    : now()->startOfDay();
+
                 $orderData = [
-                    'tgl_transaksi' => now(),
+                    'tgl_transaksi' => $tglTransaksi,
                     'tipe_pelanggan' => $tipePelanggan,
                     'nama_pelanggan' => $namaPelanggan,
                     'alamat_pelanggan' => $alamatPelanggan,

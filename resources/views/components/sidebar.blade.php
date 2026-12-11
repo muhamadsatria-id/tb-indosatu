@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sidebar Gabungan — TB 39 Management</title>
+    <title>Sidebar Gabungan — TB INDOSATU</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <script id="tailwind-config">
         /** @type {import('tailwindcss').Config} */
@@ -222,7 +222,7 @@
             <!-- Brand Lockup -->
             <div class="h-16 px-gutter-lg flex items-center justify-between gap-gutter-sm border-b border-light-outline-variant shrink-0">
                 <div class="min-w-0">
-                    <p class="font-headline text-title-md text-light-on-surface leading-tight" data-design-text-token="title-md">TB 39 Management</p>
+                    <p class="font-headline text-title-md text-light-on-surface leading-tight" data-design-text-token="title-md">TB INDOSATU</p>
                 </div>
             </div>
 

@@ -37,7 +37,7 @@
     @endif
 
     <section aria-label="Filter Laporan Keuangan" class="bg-surface-container-lowest border border-outline-variant rounded-md p-md">
-        <form method="GET" action="{{ route('reports.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-md items-end">
+        <form method="GET" action="{{ route('reports.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-md items-end">
             <div class="flex flex-col gap-1.5 min-w-0">
                 <label for="start_date" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Tanggal Mulai</label>
                 <input id="start_date" name="start_date" value="{{ request('start_date', $startDate ?? $defaultStartDate) }}" type="date"
@@ -67,6 +67,15 @@
                     <option value="tempo" @selected(strtolower($selectedMetode) === 'tempo')>Tempo</option>
                 </select>
             </div>
+            <div class="flex flex-col gap-1.5 min-w-0">
+                <label for="per_page" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Jumlah Data</label>
+                <select id="per_page" name="per_page" onchange="this.form.submit()"
+                    class="w-full h-10 rounded bg-surface-container-low border border-outline-variant pl-3 pr-8 font-body text-body-sm text-on-surface focus:bg-surface-container-lowest focus:border-primary focus:ring-1 focus:ring-primary">
+                    <option value="20" @selected((int) ($per_page ?? 20) === 20)>20 data</option>
+                    <option value="50" @selected((int) ($per_page ?? 20) === 50)>50 data</option>
+                    <option value="100" @selected((int) ($per_page ?? 20) === 100)>100 data</option>
+                </select>
+            </div>
             <button type="submit" class="w-full h-10 inline-flex items-center justify-center gap-1.5 rounded bg-primary px-4 text-on-primary hover:bg-secondary transition-colors">
                 <span class="material-symbols-outlined text-[18px] text-primary-container" aria-hidden="true">filter_alt</span>
                 <span class="font-label text-label-md">Terapkan</span>
@@ -80,7 +89,7 @@
                 <p class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Total Omset</p>
                 <p class="font-headline text-headline-lg text-on-surface tabular-nums mt-1">Rp {{ number_format((float) ($totalOmset ?? 0), 0, ',', '.') }}</p>
             </div>
-            <span class="w-10 h-10 rounded bg-success-container text-on-success-container inline-flex items-center justify-center shrink-0">
+            <span class="w-10 h-10 rounded bg-primary text-on-primary inline-flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined text-[20px]">payments</span>
             </span>
         </div>
@@ -89,7 +98,7 @@
                 <p class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Total Laba Kotor</p>
                 <p class="font-headline text-headline-lg text-on-surface tabular-nums mt-1">Rp {{ number_format((float) ($totalLabaKotor ?? 0), 0, ',', '.') }}</p>
             </div>
-            <span class="w-10 h-10 rounded bg-success-container text-on-success-container inline-flex items-center justify-center shrink-0">
+            <span class="w-10 h-10 rounded bg-primary text-on-primary inline-flex items-center justify-center shrink-0">
                 <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
             </span>
         </div>
@@ -165,7 +174,7 @@
                             $sumLaba += $rowLaba;
                         @endphp
                         <tr class="hover:bg-surface-container-low transition-colors">
-                            <td class="px-1.5 py-3.5 text-center whitespace-nowrap font-mono text-mono-sm font-medium tabular-nums">{{ $loop->iteration }}</td>
+                            <td class="px-1.5 py-3.5 text-center whitespace-nowrap font-mono text-mono-sm font-medium tabular-nums">{{ ($transactions->firstItem() ?? 1) + $loop->index }}</td>
                             <td class="px-1.5 py-3.5 whitespace-nowrap font-mono text-mono-sm font-medium tabular-nums">{{ $item->no_invoice }}</td>
                             <td class="px-1.5 py-3.5 whitespace-nowrap font-mono text-mono-sm font-medium tabular-nums">{{ \Carbon\Carbon::parse($item->tgl_transaksi)->format('d M Y H:i') }}</td>
                             <td class="px-1.5 py-3.5 whitespace-nowrap font-body text-body-md font-normal text-on-surface">{{ $item->nama_pelanggan }}</td>
@@ -221,6 +230,14 @@
                     </tr>
                 </tfoot>
             </table>
+        </div>
+        <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-1">
+            <p class="text-slate-600">
+                Menampilkan {{ $transactions->firstItem() ?? 0 }}–{{ $transactions->lastItem() ?? 0 }} dari {{$transactions->total() }} transaksi
+            </p>
+            <div>
+                {{ $transactions->links() }}
+            </div>
         </div>
     </section>
 </div>

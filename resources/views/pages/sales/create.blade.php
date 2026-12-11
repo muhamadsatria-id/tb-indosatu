@@ -126,6 +126,12 @@
                     <hr class="border-outline-variant">
 
                     <div class="flex flex-col gap-1.5">
+                        <label for="tgl_transaksi" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Tanggal Transaksi</label>
+                        <input name="tgl_transaksi" id="tgl_transaksi" type="date" value="{{ old('tgl_transaksi', now()->format('Y-m-d')) }}"
+                            class="w-full h-10 px-3 rounded bg-surface-container-lowest border border-outline-variant font-body text-body-sm text-on-surface tabular-nums focus:border-primary focus:ring-1 focus:ring-primary">
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
                         <label class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Metode Pembayaran <span class="text-error">*</span></label>
                         <div class="grid grid-cols-2 gap-2">
                             <input type="hidden" name="metode_bayar" id="metode_bayar_input" value="CASH">

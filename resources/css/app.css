@@ -91,64 +91,64 @@ textarea {
         "opsz" 24;
 }
 
-/* Tema Stitch — Dashboard UI Redesign (TB39), Material 3 hijau/lime. */
+/* Tema Stitch — Dashboard UI Redesign (TB39), Palet Brand Toko Bangunan Indosatu (Biru & Merah). */
 @theme {
   /* Colors */
-  --color-primary: #1b2814;
+  --color-primary: #133685;
   --color-on-primary: #ffffff;
-  --color-primary-container: #a3e635;
-  --color-on-primary-container: #1b2814;
-  --color-secondary: #3f6212;
+  --color-primary-container: #dbe4ff;
+  --color-on-primary-container: #133562;
+  --color-secondary: #db191d;
   --color-on-secondary: #ffffff;
-  --color-secondary-container: #ecfccb;
-  --color-on-secondary-container: #1b2814;
-  --color-tertiary: #611e00;
+  --color-secondary-container: #ffdad8;
+  --color-on-secondary-container: #133685;
+  --color-tertiary: #133562;
   --color-on-tertiary: #ffffff;
-  --color-tertiary-container: #ffdbce;
-  --color-on-tertiary-container: #380d00;
-  --color-error: #ba1a1a;
+  --color-tertiary-container: #d6e3ff;
+  --color-on-tertiary-container: #0a2244;
+  --color-error: #da181c;
   --color-on-error: #ffffff;
-  --color-error-container: #ffdad6;
-  --color-on-error-container: #93000a;
-  --color-success: #65a30d;
-  --color-on-success: #1b2814;
-  --color-success-container: #ecfccb;
-  --color-on-success-container: #1b2814;
+  --color-error-container: #ffdad8;
+  --color-on-error-container: #ac1e23;
+  --color-success: #15803d;
+  --color-on-success: #ffffff;
+  --color-success-container: #dcfce7;
+  --color-on-success-container: #14532d;
   --color-warning: #b45309;
   --color-on-warning: #ffffff;
   --color-warning-container: #fef3c7;
   --color-on-warning-container: #78350f;
-  --color-background: #f7f8f5;
-  --color-on-background: #161a14;
-  --color-surface: #f7f8f5;
-  --color-on-surface: #161a14;
-  --color-surface-dim: #e2e6dc;
+  --color-background: #f7f9fa;
+  --color-on-background: #0f172a;
+  --color-surface: #f7f9fa;
+  --color-on-surface: #0f172a;
+  --color-surface-dim: #e2e8f0;
   --color-surface-bright: #ffffff;
   --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #f2f5ee;
-  --color-surface-container: #ebf0e5;
-  --color-surface-container-high: #e2e6dc;
-  --color-surface-container-highest: #d8ddd1;
-  --color-surface-variant: #ecfccb;
-  --color-on-surface-variant: #4a5244;
-  --color-outline: #6e7668;
-  --color-outline-variant: #e2e6dc;
-  --color-inverse-surface: #1b2814;
-  --color-inverse-on-surface: #f7f8f5;
-  --color-inverse-primary: #bef264;
-  --color-surface-tint: #3f6212;
-  --color-primary-fixed: #a3e635;
-  --color-primary-fixed-dim: #bef264;
-  --color-on-primary-fixed: #1b2814;
-  --color-on-primary-fixed-variant: #3f6212;
-  --color-secondary-fixed: #ecfccb;
-  --color-secondary-fixed-dim: #cbe89c;
-  --color-on-secondary-fixed: #1b2814;
-  --color-on-secondary-fixed-variant: #3f6212;
-  --color-tertiary-fixed: #ffdbce;
-  --color-tertiary-fixed-dim: #ffb59e;
-  --color-on-tertiary-fixed: #380d00;
-  --color-on-tertiary-fixed-variant: #611e00;
+  --color-surface-container-low: #f1f5f9;
+  --color-surface-container: #e9eef5;
+  --color-surface-container-high: #e2e8f0;
+  --color-surface-container-highest: #cbd5e1;
+  --color-surface-variant: #e8eef8;
+  --color-on-surface-variant: #475569;
+  --color-outline: #64748b;
+  --color-outline-variant: #cbd5e1;
+  --color-inverse-surface: #133562;
+  --color-inverse-on-surface: #f8fafc;
+  --color-inverse-primary: #b4c5ff;
+  --color-surface-tint: #133685;
+  --color-primary-fixed: #dbe4ff;
+  --color-primary-fixed-dim: #b4c5ff;
+  --color-on-primary-fixed: #133562;
+  --color-on-primary-fixed-variant: #133685;
+  --color-secondary-fixed: #ffdad8;
+  --color-secondary-fixed-dim: #c04749;
+  --color-on-secondary-fixed: #ac1e23;
+  --color-on-secondary-fixed-variant: #db191d;
+  --color-tertiary-fixed: #d6e3ff;
+  --color-tertiary-fixed-dim: #a9c7ff;
+  --color-on-tertiary-fixed: #0a2244;
+  --color-on-tertiary-fixed-variant: #133562;
 
   /* Radius */
   --radius-sm: 6px;
@@ -252,41 +252,41 @@ textarea {
   --text-mono-sm--font-weight: 500;
 
   /* Warisan utility Apple (tidak dipakai komponen utama) */
-  --color-apple-bg: #f7f8f5;
+  --color-apple-bg: #f7f9fa;
   --color-apple-card: #ffffff;
-  --color-apple-text: #161a14;
-  --color-apple-secondary: #4a5244;
-  --color-apple-blue: #3f6212;
-  --color-apple-blue-hover: #1b2814;
-  --color-apple-green: #65a30d;
-  --color-apple-red: #ba1a1a;
+  --color-apple-text: #0f172a;
+  --color-apple-secondary: #475569;
+  --color-apple-blue: #133685;
+  --color-apple-blue-hover: #133562;
+  --color-apple-green: #15803d;
+  --color-apple-red: #da181c;
   --color-apple-amber: #b45309;
-  --color-apple-gray: #e2e6dc;
-  --color-apple-border: rgba(110, 118, 104, 0.2);
+  --color-apple-gray: #e2e8f0;
+  --color-apple-border: rgba(19, 54, 133, 0.16);
 
-  --shadow-apple-sm: 0 1px 2px rgba(27, 40, 20, 0.06);
-  --shadow-apple-card: 0 2px 8px rgba(27, 40, 20, 0.08);
-  --shadow-apple-modal: 0 20px 40px rgba(27, 40, 20, 0.18);
+  --shadow-apple-sm: 0 1px 2px rgba(19, 53, 98, 0.06);
+  --shadow-apple-card: 0 2px 8px rgba(19, 53, 98, 0.08);
+  --shadow-apple-modal: 0 20px 40px rgba(19, 53, 98, 0.18);
 }
 
 /* Utilities Apple.com dari desain.html & dashboard.html */
-.bg-apple-bg { background-color: #f5f5f7 !important; }
+.bg-apple-bg { background-color: #f7f9fa !important; }
 .bg-apple-card { background-color: #ffffff !important; }
-.text-apple-text { color: #1d1d1f !important; }
-.text-apple-secondary { color: #86868b !important; }
-.bg-apple-blue { background-color: #0071e3 !important; }
-.hover\:bg-apple-blueHover:hover { background-color: #0077ed !important; }
-.text-apple-blue { color: #0071e3 !important; }
-.bg-apple-green { background-color: #34c759 !important; }
-.text-apple-green { color: #34c759 !important; }
-.bg-apple-red { background-color: #ff3b30 !important; }
-.text-apple-red { color: #ff3b30 !important; }
-.bg-apple-amber { background-color: #ff9500 !important; }
-.text-apple-amber { color: #ff9500 !important; }
-.border-apple-border { border-color: rgba(0,0,0,0.08) !important; }
-.shadow-apple-sm { box-shadow: 0 2px 8px rgba(0,0,0,0.04) !important; }
-.shadow-apple-card { box-shadow: 0 4px 20px rgba(0,0,0,0.05) !important; }
-.shadow-apple-modal { box-shadow: 0 20px 40px rgba(0,0,0,0.15) !important; }
+.text-apple-text { color: #0f172a !important; }
+.text-apple-secondary { color: #475569 !important; }
+.bg-apple-blue { background-color: #133685 !important; }
+.hover\:bg-apple-blueHover:hover { background-color: #133562 !important; }
+.text-apple-blue { color: #133685 !important; }
+.bg-apple-green { background-color: #15803d !important; }
+.text-apple-green { color: #15803d !important; }
+.bg-apple-red { background-color: #da181c !important; }
+.text-apple-red { color: #da181c !important; }
+.bg-apple-amber { background-color: #b45309 !important; }
+.text-apple-amber { color: #b45309 !important; }
+.border-apple-border { border-color: rgba(19, 54, 133, 0.12) !important; }
+.shadow-apple-sm { box-shadow: 0 2px 8px rgba(19, 53, 98, 0.04) !important; }
+.shadow-apple-card { box-shadow: 0 4px 20px rgba(19, 53, 98, 0.05) !important; }
+.shadow-apple-modal { box-shadow: 0 20px 40px rgba(19, 53, 98, 0.15) !important; }
 
 .glass-panel {
     background: rgba(255, 255, 255, 0.82) !important;
@@ -356,7 +356,7 @@ textarea {
 
 .app-search-input:focus {
     border-color: var(--color-primary) !important;
-    box-shadow: 0 0 0 3px rgba(27, 40, 20, 0.14) !important;
+    box-shadow: 0 0 0 3px rgba(19, 54, 133, 0.14) !important;
 }
 /* Hanya style global yang memang dipakai oleh layout bersama. */
 body {
@@ -426,10 +426,10 @@ body.modal-open {
 
 .zenith-card {
   background: #ffffff;
-  border: 1px solid #e2e6dc;
+  border: 1px solid #cbd5e1;
   box-shadow:
-    0 4px 6px -1px rgba(0, 0, 0, 0.05),
-    0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    0 4px 6px -1px rgba(19, 53, 98, 0.05),
+    0 2px 4px -1px rgba(19, 53, 98, 0.03);
   border-radius: 0.75rem;
 }
 
@@ -440,21 +440,21 @@ body.modal-open {
 }
 
 /*
- * Jangan menaruh style khusus halaman di file ini.
- * Biarkan style modal, tabel, PDF, print, pricing, inventory, sales,
- * settings, dan halaman lainnya tetap berada di Blade masing-masing.
+- Jangan menaruh style khusus halaman di file ini.
+- Biarkan style modal, tabel, PDF, print, pricing, inventory, sales,
+- settings, dan halaman lainnya tetap berada di Blade masing-masing.
  */
 
 /* TB39_MODAL_SYSTEM_START
    Sistem modal terpadu. Jangan mengedit sebagian blok ini.
 */
 :root {
-    --tb-modal-overlay: rgba(15, 23, 42, 0.56);
+    --tb-modal-overlay: rgba(19, 53, 98, 0.56);
     --tb-modal-panel-bg: #ffffff;
-    --tb-modal-border: rgba(187, 202, 191, 0.78);
+    --tb-modal-border: rgba(203, 213, 225, 0.85);
     --tb-modal-shadow:
-        0 28px 80px rgba(15, 23, 42, 0.24),
-        0 10px 28px rgba(15, 23, 42, 0.12);
+        0 28px 80px rgba(19, 53, 98, 0.24),
+        0 10px 28px rgba(19, 53, 98, 0.12);
 }
 
 body.tb-modal-lock {
@@ -493,7 +493,7 @@ body.tb-modal-lock {
     width: 100% !important;
     max-height: calc(100dvh - 32px) !important;
     margin: auto !important;
-    color: var(--color-on-surface, #161a14);
+    color: var(--color-on-surface, #0f172a);
     background: var(--tb-modal-panel-bg) !important;
     border: 1px solid var(--tb-modal-border) !important;
     border-radius: 16px !important;
@@ -524,14 +524,14 @@ body.tb-modal-lock {
     min-height: 64px;
     padding: 14px 20px !important;
     background: var(--color-surface-container-lowest, #ffffff) !important;
-    border-bottom: 1px solid var(--color-outline-variant, #e2e6dc) !important;
+    border-bottom: 1px solid var(--color-outline-variant, #cbd5e1) !important;
 }
 
 .tb-modal-header h2,
 .tb-modal-header h3,
 .tb-modal-header h4 {
     margin: 0;
-    color: var(--color-on-surface, #161a14);
+    color: var(--color-on-surface, #0f172a);
     font-size: 18px;
     line-height: 24px;
     font-weight: 700;
@@ -544,7 +544,7 @@ body.tb-modal-lock {
     overscroll-behavior: contain;
     scrollbar-width: thin;
     scrollbar-color:
-        var(--color-outline-variant, #e2e6dc)
+        var(--color-outline-variant, #cbd5e1)
         transparent;
 }
 
@@ -556,7 +556,7 @@ body.tb-modal-lock {
 
 .tb-modal-body::-webkit-scrollbar-thumb,
 .tb-modal-panel [class*="overflow-y-auto"]::-webkit-scrollbar-thumb {
-    background: var(--color-outline-variant, #e2e6dc);
+    background: var(--color-outline-variant, #cbd5e1);
     border-radius: 9999px;
 }
 
@@ -566,8 +566,8 @@ body.tb-modal-lock {
     z-index: 2;
     flex: 0 0 auto !important;
     padding: 14px 20px !important;
-    background: var(--color-surface-container-low, #f2f5ee) !important;
-    border-top: 1px solid var(--color-outline-variant, #e2e6dc) !important;
+    background: var(--color-surface-container-low, #f1f5f9) !important;
+    border-top: 1px solid var(--color-outline-variant, #cbd5e1) !important;
 }
 
 .tb-modal-actions {
@@ -590,25 +590,25 @@ body.tb-modal-lock {
     justify-content: center !important;
     border: 0 !important;
     border-radius: 10px !important;
-    color: var(--color-on-surface-variant, #3c4a42) !important;
+    color: var(--color-on-surface-variant, #475569) !important;
     background: transparent !important;
     cursor: pointer;
 }
 
 .tb-modal-close:hover {
-    color: var(--color-error, #ba1a1a) !important;
-    background: var(--color-error-container, #ffdad6) !important;
+    color: var(--color-error, #da181c) !important;
+    background: var(--color-error-container, #ffdad8) !important;
 }
 
 /* Form di dalam modal */
 .tb-modal-panel label {
-    color: var(--color-on-surface-variant, #3c4a42);
+    color: var(--color-on-surface-variant, #475569);
 }
 
 .tb-modal-panel input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
 .tb-modal-panel select {
     min-height: 42px;
-    border-color: var(--color-outline-variant, #e2e6dc) !important;
+    border-color: var(--color-outline-variant, #cbd5e1) !important;
     border-radius: 10px !important;
     font-size: 14px;
     line-height: 20px;
@@ -616,7 +616,7 @@ body.tb-modal-lock {
 
 .tb-modal-panel textarea {
     min-height: 88px;
-    border-color: var(--color-outline-variant, #e2e6dc) !important;
+    border-color: var(--color-outline-variant, #cbd5e1) !important;
     border-radius: 10px !important;
     font-size: 14px;
     line-height: 20px;
@@ -626,9 +626,9 @@ body.tb-modal-lock {
 .tb-modal-panel input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):focus,
 .tb-modal-panel select:focus,
 .tb-modal-panel textarea:focus {
-    border-color: var(--color-primary, #1b2814) !important;
+    border-color: var(--color-primary, #133685) !important;
     outline: none !important;
-    box-shadow: 0 0 0 3px rgba(27, 40, 20, 0.14) !important;
+    box-shadow: 0 0 0 3px rgba(19, 54, 133, 0.14) !important;
 }
 
 .tb-modal-panel button,
@@ -685,15 +685,15 @@ body.tb-modal-lock {
 /* TB39_MODAL_SYSTEM_END */
 /* TB39 FINAL UI SYSTEM */
 .rounded{border-radius:10px}
-.tb-card{overflow:hidden;border:1px solid var(--color-outline-variant);border-radius:.75rem;background:var(--color-surface-container-lowest);box-shadow:0 1px 2px rgba(19,27,46,.06)}
+.tb-card{overflow:hidden;border:1px solid var(--color-outline-variant);border-radius:.75rem;background:var(--color-surface-container-lowest);box-shadow:0 1px 2px rgba(19,53,98,.06)}
 .tb-card-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;padding:1rem 1.5rem;border-bottom:1px solid var(--color-outline-variant);background:var(--color-surface-container-low)}
 .tb-card-title{font-size:18px;line-height:24px;font-weight:700;color:var(--color-on-surface)}.tb-card-subtitle{margin-top:2px;font-size:14px;line-height:20px;color:var(--color-on-surface-variant)}
 .tb-label{display:block;margin-bottom:6px;font-size:11px;line-height:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--color-on-surface-variant)}
-.tb-control{display:block;width:100%;height:44px;padding:0 12px;border:1px solid var(--color-outline-variant);border-radius:.625rem;color:var(--color-on-surface);background:var(--color-surface);outline:none}.tb-control:focus{border-color:var(--color-primary);box-shadow:0 0 0 4px rgba(27, 40, 20,.10)}
+.tb-control{display:block;width:100%;height:44px;padding:0 12px;border:1px solid var(--color-outline-variant);border-radius:.625rem;color:var(--color-on-surface);background:var(--color-surface);outline:none}.tb-control:focus{border-color:var(--color-primary);box-shadow:0 0 0 4px rgba(19,54,133,.12)}
 .tb-btn{display:inline-flex;min-height:40px;align-items:center;justify-content:center;gap:8px;padding:0 16px;border:1px solid transparent;border-radius:.625rem;font-size:14px;font-weight:700;line-height:1;transition:opacity .15s ease,background-color .15s ease,border-color .15s ease,transform .15s ease}.tb-btn:active{transform:scale(.98)}
-.tb-btn-primary{color:var(--color-on-primary);background:var(--color-primary)}.tb-btn-primary:hover{opacity:.9}.tb-btn-secondary{color:var(--color-on-surface-variant);background:var(--color-surface);border-color:var(--color-outline-variant)}.tb-btn-secondary:hover{background:var(--color-surface-container-high)}.tb-btn-danger{color:var(--color-on-error);background:var(--color-error)}.tb-btn-danger:hover{opacity:.9}.tb-btn-icon{width:36px;height:36px;padding:0}
-.tb-alert{display:flex;align-items:flex-start;gap:8px;padding:12px 16px;border-radius:.75rem;font-weight:600}.tb-alert-success{color:var(--color-primary);background:rgba(27, 40, 20,.08);border:1px solid rgba(27, 40, 20,.25)}.tb-alert-error{color:var(--color-error);background:rgba(186,26,26,.08);border:1px solid rgba(186,26,26,.25)}
-.tb-status{display:inline-flex;align-items:center;padding:5px 9px;border-radius:.375rem;font-size:11px;font-weight:700;text-transform:uppercase}.tb-status-success{color:var(--color-primary);background:rgba(27, 40, 20,.10)}.tb-status-warning{color:var(--color-on-tertiary-container);background:var(--color-tertiary-container)}
+.tb-btn-primary{color:var(--color-on-primary);background:var(--color-primary)}.tb-btn-primary:hover{background:#133562}.tb-btn-secondary{color:var(--color-on-surface-variant);background:var(--color-surface);border-color:var(--color-outline-variant)}.tb-btn-secondary:hover{background:var(--color-surface-container-high)}.tb-btn-danger{color:var(--color-on-error);background:var(--color-error)}.tb-btn-danger:hover{background:#ac1e23}.tb-btn-icon{width:36px;height:36px;padding:0}
+.tb-alert{display:flex;align-items:flex-start;gap:8px;padding:12px 16px;border-radius:.75rem;font-weight:600}.tb-alert-success{color:var(--color-primary);background:rgba(19,54,133,.08);border:1px solid rgba(19,54,133,.25)}.tb-alert-error{color:var(--color-error);background:rgba(218,24,28,.08);border:1px solid rgba(218,24,28,.25)}
+.tb-status{display:inline-flex;align-items:center;padding:5px 9px;border-radius:.375rem;font-size:11px;font-weight:700;text-transform:uppercase}.tb-status-success{color:var(--color-primary);background:rgba(19,54,133,.10)}.tb-status-warning{color:var(--color-on-secondary-container);background:var(--color-secondary-container)}
 .tb-table{width:100%;border-collapse:collapse;text-align:left}.tb-table thead{background:var(--color-surface-container-low);color:var(--color-on-surface-variant)}.tb-table th{padding:12px 16px;border-bottom:1px solid var(--color-outline-variant)}.tb-table td{padding:12px 16px;border-bottom:1px solid color-mix(in srgb,var(--color-outline-variant) 55%,transparent)}.tb-table tbody tr:hover{background:var(--color-surface-container-low)}
 
 /* TB39_TYPOGRAPHY_STANDARD */
@@ -934,10 +934,10 @@ body {
 /* TB39_CONFIRM_MODAL_CLEAN_START
    Normalisasi semua modal konfirmasi agar tidak acak di NativePHP desktop. */
 :root {
-    --tb-confirm-overlay: rgba(15, 23, 42, 0.56);
+    --tb-confirm-overlay: rgba(19, 53, 98, 0.56);
     --tb-confirm-bg: #ffffff;
-    --tb-confirm-border: rgba(187, 202, 191, 0.78);
-    --tb-confirm-shadow: 0 22px 56px rgba(15, 23, 42, 0.22), 0 8px 20px rgba(15, 23, 42, 0.14);
+    --tb-confirm-border: rgba(203, 213, 225, 0.85);
+    --tb-confirm-shadow: 0 22px 56px rgba(19, 53, 98, 0.22), 0 8px 20px rgba(19, 53, 98, 0.14);
 }
 
 #confirmDeleteModal,
@@ -1017,7 +1017,7 @@ body {
     max-height: calc(100dvh - 32px) !important;
     margin: auto !important;
     overflow: hidden !important;
-    color: var(--color-on-surface, #161a14) !important;
+    color: var(--color-on-surface, #0f172a) !important;
     background: var(--tb-confirm-bg) !important;
     border: 1px solid var(--tb-confirm-border) !important;
     border-radius: 16px !important;
@@ -1099,7 +1099,7 @@ body {
 .edit-payment-modal .edit-payment-backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(15, 23, 42, 0.58);
+    background: rgba(19, 53, 98, 0.58);
     backdrop-filter: blur(4px);
 }
 
@@ -1110,11 +1110,11 @@ body {
     max-height: calc(100dvh - 32px);
     overflow: hidden;
     box-sizing: border-box;
-    border: 1px solid #e2e6dc;
+    border: 1px solid #cbd5e1;
     border-radius: 16px;
     background: #ffffff;
-    color: #161a14;
-    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
+    color: #0f172a;
+    box-shadow: 0 24px 64px rgba(19, 53, 98, 0.28);
 }
 
 .edit-payment-modal .edit-payment-header {
@@ -1125,7 +1125,7 @@ body {
     min-height: 72px;
     box-sizing: border-box;
     padding: 14px 18px;
-    border-bottom: 1px solid #e2e6dc;
+    border-bottom: 1px solid #cbd5e1;
 }
 
 .edit-payment-modal .edit-payment-header h3 {
@@ -1157,8 +1157,8 @@ body {
 }
 
 .edit-payment-modal .edit-payment-close:hover {
-    background: #fef2f2;
-    color: #ba1a1a;
+    background: #ffdad8;
+    color: #da181c;
 }
 
 .edit-payment-modal #edit-payment-form {
@@ -1188,18 +1188,18 @@ body {
     width: 100%;
     height: 44px;
     box-sizing: border-box;
-    border: 1px solid #e2e6dc;
+    border: 1px solid #cbd5e1;
     border-radius: 10px;
     background: #ffffff;
     padding: 0 12px;
-    color: #161a14;
+    color: #0f172a;
     font-size: 14px;
     outline: none;
 }
 
 .edit-payment-modal .edit-payment-field input:focus {
-    border-color: #1b2814;
-    box-shadow: 0 0 0 3px rgba(27, 40, 20, 0.12);
+    border-color: #133685;
+    box-shadow: 0 0 0 3px rgba(19, 54, 133, 0.14);
 }
 
 .edit-payment-modal .edit-payment-field .edit-payment-rupiah {
@@ -1242,14 +1242,14 @@ body {
 }
 
 .edit-payment-modal .edit-payment-cancel {
-    border: 1px solid #e2e6dc;
+    border: 1px solid #cbd5e1;
     background: #ffffff;
     color: #475569;
 }
 
 .edit-payment-modal .edit-payment-submit {
-    border: 1px solid #1b2814;
-    background: #1b2814;
+    border: 1px solid #133685;
+    background: #133685;
     color: #ffffff;
 }
 
@@ -1296,7 +1296,7 @@ body {
 .cicilan-delete-modal .cicilan-delete-backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(15, 23, 42, 0.58);
+    background: rgba(19, 53, 98, 0.58);
     backdrop-filter: blur(4px);
 }
 
@@ -1307,11 +1307,11 @@ body {
     max-height: calc(100dvh - 32px);
     overflow: auto;
     box-sizing: border-box;
-    border: 1px solid #e3b8b5;
+    border: 1px solid rgba(192, 71, 73, 0.45);
     border-radius: 16px;
     background: #ffffff;
-    color: #161a14;
-    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
+    color: #0f172a;
+    box-shadow: 0 24px 64px rgba(19, 53, 98, 0.28);
 }
 
 .cicilan-delete-modal .cicilan-delete-head {
@@ -1320,7 +1320,7 @@ body {
     gap: 12px;
     box-sizing: border-box;
     padding: 16px 18px;
-    border-bottom: 1px solid #f1d5d3;
+    border-bottom: 1px solid #ffdad8;
 }
 
 .cicilan-delete-modal .cicilan-delete-icon {
@@ -1331,8 +1331,8 @@ body {
     align-items: center;
     justify-content: center;
     border-radius: 10px;
-    background: #fef2f2;
-    color: #ba1a1a;
+    background: #ffdad8;
+    color: #da181c;
 }
 
 .cicilan-delete-modal .cicilan-delete-icon .material-symbols-outlined {
@@ -1388,19 +1388,19 @@ body {
 }
 
 .cicilan-delete-modal .cicilan-delete-cancel {
-    border: 1px solid #e2e6dc;
+    border: 1px solid #cbd5e1;
     background: #ffffff;
     color: #475569;
 }
 
 .cicilan-delete-modal .cicilan-delete-confirm {
-    border: 1px solid #ba1a1a;
-    background: #ba1a1a;
+    border: 1px solid #da181c;
+    background: #da181c;
     color: #ffffff;
 }
 
 .cicilan-delete-modal .cicilan-delete-confirm:hover {
-    background: #9f1515;
+    background: #ac1e23;
 }
 
 @media (max-width: 480px) {
@@ -1431,7 +1431,7 @@ body {
     align-items: center !important;
     justify-content: center !important;
     padding: 16px !important;
-    background: rgba(0, 0, 0, 0.55) !important;
+    background: rgba(19, 53, 98, 0.55) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     pointer-events: auto !important;
@@ -1445,9 +1445,9 @@ body {
     max-height: calc(100dvh - 32px) !important;
     overflow: hidden !important;
     background: #ffffff !important;
-    color: var(--color-on-surface, #161a14) !important;
+    color: var(--color-on-surface, #0f172a) !important;
     border-radius: 16px !important;
-    box-shadow: 0 24px 70px rgba(19, 27, 46, 0.28) !important;
+    box-shadow: 0 24px 70px rgba(19, 53, 98, 0.28) !important;
     pointer-events: auto !important;
 }
 #productSummaryModal .tb-confirm-btn {
@@ -1465,13 +1465,13 @@ body {
 }
 #productSummaryModal .tb-confirm-btn-secondary {
     background: #ffffff !important;
-    color: var(--color-on-surface-variant, #3c4a42) !important;
-    border-color: var(--color-outline-variant, #e2e6dc) !important;
+    color: var(--color-on-surface-variant, #475569) !important;
+    border-color: var(--color-outline-variant, #cbd5e1) !important;
 }
 #productSummaryModal .tb-confirm-btn-primary {
-    background: var(--color-primary, #1b2814) !important;
+    background: var(--color-primary, #133685) !important;
     color: var(--color-on-primary, #ffffff) !important;
-    border-color: var(--color-primary, #1b2814) !important;
+    border-color: var(--color-primary, #133685) !important;
 }
 .tb-pricing-action-btn,
 .tb-pricing-template-btn,
@@ -1480,14 +1480,14 @@ body {
     opacity: 1 !important;
 }
 .tb-pricing-template-btn {
-    background: var(--color-primary, #1b2814) !important;
+    background: var(--color-primary, #133685) !important;
     color: var(--color-on-primary, #ffffff) !important;
-    border-color: var(--color-primary, #1b2814) !important;
+    border-color: var(--color-primary, #133685) !important;
 }
 .tb-pricing-import-btn {
-    background: #3f6212 !important;
+    background: #db191d !important;
     color: #ffffff !important;
-    border-color: #3f6212 !important;
+    border-color: #db191d !important;
 }
 .tb-pricing-action-disabled {
     opacity: 0.86 !important;
@@ -1510,7 +1510,7 @@ body {
     width: 100vw;
     height: 100vh;
     padding: 1rem;
-    background: rgba(15, 23, 42, 0.55);
+    background: rgba(19, 53, 98, 0.55);
     backdrop-filter: blur(2px);
     -webkit-backdrop-filter: blur(2px);
 }
@@ -1528,9 +1528,9 @@ body {
     max-height: calc(100dvh - 2rem);
     overflow: hidden;
     background: #ffffff;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #cbd5e1;
     border-radius: 16px;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 20px 25px -5px rgba(19, 53, 98, 0.15);
     color: #0f172a;
     font-family: var(--font-body, "Instrument Sans", sans-serif);
 }
@@ -1550,8 +1550,8 @@ body {
     align-items: center;
     justify-content: center;
     border-radius: 10px;
-    background: #e8f1ec;
-    color: #1b3b2b;
+    background: #dbe4ff;
+    color: #133685;
     font-size: 22px;
     line-height: 1;
 }
@@ -1599,7 +1599,7 @@ body {
     gap: 10px;
     padding: 14px 20px;
     background: #f8fafc;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid #cbd5e1;
 }
 
 #confirmSubmitModal .sales-confirm-button {
@@ -1622,7 +1622,7 @@ body {
 }
 
 #confirmSubmitModal .sales-confirm-button:focus-visible {
-    outline: 2px solid #1b3b2b;
+    outline: 2px solid #133685;
     outline-offset: 2px;
 }
 
@@ -1637,14 +1637,14 @@ body {
 }
 
 #confirmSubmitModal .sales-confirm-button--primary {
-    border: 1px solid #1b3b2b;
-    background: #1b3b2b;
+    border: 1px solid #133685;
+    background: #133685;
     color: #ffffff;
 }
 
 #confirmSubmitModal .sales-confirm-button--primary:hover {
-    background: #142d20;
-    border-color: #142d20;
+    background: #133562;
+    border-color: #133562;
 }
 
 #confirmSubmitModal .sales-confirm-button:disabled {

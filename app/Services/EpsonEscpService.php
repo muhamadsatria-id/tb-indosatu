@@ -13,217 +13,180 @@ class EpsonEscpService
     public function generateInvoice(array $sale, iterable $details): string
     {
         $out = [];
-        
-        // Perintah ESC/P awal untuk mengaktifkan Bold secara global, Condensed ON (\x0F), dan Line Spacing Rapat (\x1B\x30)
-        $out[] = "\x1B\x45\x0F\x1B\x30";
 
-        // ================= HEADER =================
-        // Super Bold = Bold ON (\x1B\x45) + Double Strike ON (\x1B\x47) + Double Width ON (\x1B\x57\x01) + Double Height ON (\x1B\x77\x01)
-        $bigOn = "\x1B\x45\x1B\x47\x1B\x57\x01\x1B\x77\x01";
-        // Normalkan ukuran (Double Strike OFF \x1B\x48, Double Width OFF, Double Height OFF). Bold tetap ON.
-        $bigOff = "\x1B\x48\x1B\x57\x00\x1B\x77\x00";
+        // ================= HEADER (KOP TEPAT DI TENGAH KERTAS + LOGO KANAN) =================
+        $tgl = !empty($sale['tgl_transaksi']) ? $this->formatTanggalIndo((string) $sale['tgl_transaksi']) : '-';
+        // 3 band x 24 dot = tinggi 72 dot, lebar 96 dot (180x180 DPI)
+        $logoBands = $this->buildLogoEscpBitImage('', 96, 72);
 
-        // Baris ini ukurannya besar (Double Width), jadi dalam Condensed Mode total lebarnya 66 karakter double-width (32 + 34)
-        $out[] = $bigOn . $this->pad('TOKO BANGUNAN 39', 32) . $this->pad('Faktur/Surat Jalan', 34, ' ', STR_PAD_LEFT) . $bigOff;
-        
-        // Baris di bawahnya menggunakan normal-condensed (Total 132 karakter: 70 + 62)
-        $out[] = $this->pad('Jl. Pramuka Cikondang Kota Sukabumi', 70) . $this->pad('No. ' . ($sale['no_invoice'] ?? '-'), 62, ' ', STR_PAD_LEFT);
-        $out[] = $this->pad('Telp: 085659599869', 132);
+        // Baris 1: Nama Toko 12 CPI Elite (\x12\x1B\x4D) + Bold standar (\x1B\x45)
+        // Lebar kertas penuh pada 12 CPI = 96 karakter (titik tengah di karakter 48 = kolom 66 condensed)
+        $titleOn  = "\x12\x1B\x4D\x1B\x45\x1B\x33\x18";
+        $titleOff = "\x0F\x1B\x50\x1B\x46";
+        $fullTitle12 = $this->pad('TOKO BANGUNAN INDOSATU CIBOLANG', 96, ' ', STR_PAD_BOTH);
+        $namaToko    = mb_substr($fullTitle12, 0, 70, 'UTF-8');
+        $out[] = $titleOn . $namaToko . $titleOff . ($logoBands[0] ?? '');
+
+        // Baris 2 & 3: Alamat & No Tlp Condensed normal (\x0F\x1B\x46) tepat di tengah 132 kolom (titik tengah kolom 66)
+        $subKopLines = [
+            'Alamat : Jl. Raya cibolang cisaat kab. Sukabumi',
+            'No tlp : 0857-2290-9552',
+        ];
+
+        foreach ($subKopLines as $idx => $subText) {
+            $fullCenteredSub = $this->pad($subText, 132, ' ', STR_PAD_BOTH);
+            $centeredSub     = mb_substr($fullCenteredSub, 0, 96, 'UTF-8');
+            $band = $logoBands[$idx + 1] ?? '';
+            $out[] = $centeredSub . $band;
+        }
+
+        // Kembalikan line spacing rapat normal (\x1B\x30) dengan huruf ringan (\x0F\x1B\x46)
+        $out[] = "\x0F\x1B\x46\x1B\x30";
+
+        // ================= JUDUL & META FAKTUR =================
+        $out[] = $this->pad('FAKTUR PENJUALAN', 70) . $this->pad('NO FAKTUR : ' . ($sale['no_invoice'] ?? '-'), 62, ' ', STR_PAD_LEFT);
+        $out[] = $this->pad('', 70) . $this->pad('TANGGAL : ' . $tgl, 62, ' ', STR_PAD_LEFT);
+        $out[] = str_repeat('_', 132);
+
+        // ================= INFO PELANGGAN & PEMBAYARAN =================
+        $pembeli    = strtoupper((string) ($sale['nama_pelanggan'] ?? '-'));
+        $alamat     = strtoupper((string) ($sale['alamat_pelanggan'] ?? '-'));
+        $pembayaran = !empty($sale['metode_bayar']) ? strtoupper((string) $sale['metode_bayar']) : 'CASH / TEMPO';
+
+        $out[] = $this->pad('NAMA PELANGGAN : ' . $pembeli, 132);
+        $out[] = $this->pad('ALAMAT         : ' . $alamat, 132);
+        $out[] = $this->pad('PEMBAYARAN     : ' . $pembayaran, 132);
         $out[] = '';
 
-        // ================= INFO PELANGGAN & TRANSAKSI =================
-        $out[] = '┌' . str_repeat('─', 64) . '┬' . str_repeat('─', 65) . '┐';
-        $out[] = '│' . $this->pad(' Data Pelanggan', 64) . '│' . $this->pad(' Data Transaksi', 65) . '│';
-        $out[] = '├' . str_repeat('─', 64) . '┼' . str_repeat('─', 65) . '┤';
-        
-        $pembeli = $sale['nama_pelanggan'] ?? '-';
-        $sales   = $sale['nama_sales'] ?? '-';
-        $out[] = '│' . $this->pad(' Pembeli: ' . $pembeli, 64) . '│' . $this->pad(' Sales      : ' . $sales, 65) . '│';
-        
-        $alamat = $sale['alamat_pelanggan'] ?? '-';
-        $bayar  = ($sale['metode_bayar'] ?? '-') . ' / ' . ($sale['status'] ?? '-');
-        $out[] = '│' . $this->pad(' Alamat : ' . $alamat, 64) . '│' . $this->pad(' Pembayaran : ' . $bayar, 65) . '│';
-        
-        $tgl = !empty($sale['tgl_transaksi']) ? date('d-m-Y', strtotime((string) $sale['tgl_transaksi'])) : '-';
-        $out[] = '│' . $this->pad('', 64) . '│' . $this->pad(' Tanggal    : ' . $tgl, 65) . '│';
-        $out[] = '└' . str_repeat('─', 64) . '┴' . str_repeat('─', 65) . '┘';
-        
         // ================= TABEL BARANG =================
-        // Lebar kolom disesuaikan untuk 132 karakter: No (4), Nama Barang (67), Qty (8), Satuan (10), Harga (17), Jumlah (19)
-        $out[] = '┌' . str_repeat('─', 4) . '┬' . str_repeat('─', 67) . '┬' . str_repeat('─', 8) . '┬' . str_repeat('─', 10) . '┬' . str_repeat('─', 17) . '┬' . str_repeat('─', 19) . '┐';
-        $out[] = '│' . 
-            $this->pad(' No', 4) . '│' . 
-            $this->pad(' Nama Barang', 67) . '│' . 
-            $this->pad('Qty', 8, ' ', STR_PAD_BOTH) . '│' . // Rata Tengah
-            $this->pad(' Satuan', 10) . '│' . 
-            $this->pad('Harga', 17, ' ', STR_PAD_BOTH) . '│' . // Rata Tengah
-            $this->pad('Jumlah', 19, ' ', STR_PAD_BOTH) . '│'; // Rata Tengah
-        $out[] = '├' . str_repeat('─', 4) . '┼' . str_repeat('─', 67) . '┼' . str_repeat('─', 8) . '┼' . str_repeat('─', 10) . '┼' . str_repeat('─', 17) . '┼' . str_repeat('─', 19) . '┤';
-        
+        // Total lebar 132 karakter: NO (6), ITEM (64), QTY (10), SATUAN (12), HARGA (18), JUMLAH (22)
+        $out[] = $this->pad(' NO', 6) .
+                 $this->pad('ITEM', 64) .
+                 $this->pad('QTY', 10, ' ', STR_PAD_BOTH) .
+                 $this->pad('SATUAN', 12, ' ', STR_PAD_BOTH) .
+                 $this->pad('HARGA', 18, ' ', STR_PAD_BOTH) .
+                 $this->pad('JUMLAH', 22, ' ', STR_PAD_BOTH);
+        $out[] = str_repeat('_', 132);
+
         $number = 1;
         $total = (int) ($sale['total_belanja'] ?? 0);
         $refund = (int) ($sale['refund_total'] ?? 0);
         $netTotal = max(0, $total - $refund);
-        
-        $itemsCount = count($details);
-        $currentIndex = 0;
 
         foreach ($details as $detail) {
-            $name = $detail->product?->nama_barang ?? $detail->nama_barang ?? $detail->kode_barang ?? '-';
-            $unit = $detail->product?->satuan ?? $detail->satuan ?? 'Unit';
+            $name = strtoupper((string) ($detail->product?->nama_barang ?? $detail->nama_barang ?? $detail->kode_barang ?? '-'));
+            $unit = strtoupper((string) ($detail->product?->satuan ?? $detail->satuan ?? 'Unit'));
             $qty = (float) ($detail->qty ?? 0);
             $price = (int) ($detail->harga_jual ?? 0);
             $subtotal = (int) ($detail->subtotal ?? round($qty * $price));
 
-            $out[] = '│' . 
-                     $this->pad(' ' . $number++, 4) . '│' . 
-                     $this->pad(' ' . $name, 67) . '│' . 
-                     $this->pad(' ' . $this->formatQty($qty), 8, ' ', STR_PAD_RIGHT) . '│' . // Rata Kiri dengan spasi awalan
-                     $this->pad(' ' . $unit, 10) . '│' . 
-                     $this->pad(' ' . number_format($price, 0, ',', '.'), 17, ' ', STR_PAD_RIGHT) . '│' . // Rata Kiri
-                     $this->pad(' ' . number_format($subtotal, 0, ',', '.'), 19, ' ', STR_PAD_RIGHT) . '│'; // Rata Kiri
-            
-            $currentIndex++;
-            // Tambahkan garis tengah jika ini BUKAN baris barang terakhir
-            if ($currentIndex < $itemsCount) {
-                $out[] = '├' . str_repeat('─', 4) . '┼' . str_repeat('─', 67) . '┼' . str_repeat('─', 8) . '┼' . str_repeat('─', 10) . '┼' . str_repeat('─', 17) . '┼' . str_repeat('─', 19) . '┤';
-            }
+            // Rp sejajar rata kiri di awal kolom, nominal rata kanan (persis seperti foto hasil cetak)
+            $hargaCol  = ' Rp ' . $this->pad(number_format($price, 0, ',', '.'), 12, ' ', STR_PAD_LEFT) . '  ';
+            $jumlahCol = ' Rp ' . $this->pad(number_format($subtotal, 0, ',', '.'), 16, ' ', STR_PAD_LEFT) . '  ';
+
+            $out[] = $this->pad(' ' . $number++, 6) .
+                     $this->pad($name, 64) .
+                     $this->pad($this->formatQty($qty), 10, ' ', STR_PAD_BOTH) .
+                     $this->pad($unit, 12, ' ', STR_PAD_BOTH) .
+                     $hargaCol .
+                     $jumlahCol;
         }
-        
-        // Garis batas sebelum TOTAL: Gabungan kolom 1-5 sepanjang 110 karakter (4+67+8+10+17 + 4 pembatas) + pembatas 1 + Jumlah 19
-        $out[] = '├' . str_repeat('─', 110) . '┼' . str_repeat('─', 19) . '┤';
-        $out[] = '│' . $this->pad('GRAND TOTAL', 110, ' ', STR_PAD_BOTH) . '│' . $this->pad(' Rp ' . number_format($netTotal, 0, ',', '.'), 19, ' ', STR_PAD_RIGHT) . '│';
-        $out[] = '└' . str_repeat('─', 110) . '┴' . str_repeat('─', 19) . '┘';
-        
-        // ================= CATATAN PEMBAYARAN =================
-        $out[] = '┌' . str_repeat('─', 130) . '┐';
-        $out[] = '│' . $this->pad(' Catatan Pembayaran:', 130) . '│';
-        $out[] = '│' . $this->pad(' Transfer dapat dilakukan ke rekening berikut:', 130) . '│';
-        $out[] = '│' . $this->pad(' BCA: 3770322099 | BRI: 009201112697508 | Atas nama RIFKY FACHREZA', 130) . '│';
+
+        $out[] = '';
+        $totalCol = ' Rp ' . $this->pad(number_format($netTotal, 0, ',', '.'), 16, ' ', STR_PAD_LEFT) . '  ';
+        $out[] = $this->pad('', 92) .
+                 $this->pad('TOTAL', 18, ' ', STR_PAD_BOTH) .
+                 $totalCol;
+        $out[] = str_repeat('_', 132);
 
         if ($refund > 0) {
-            $out[] = '├' . str_repeat('─', 130) . '┤';
-            $out[] = '│' . $this->pad(' * Nilai refund: Rp ' . number_format($refund, 0, ',', '.'), 130) . '│';
+            $out[] = $this->pad('* Catatan Refund: Rp ' . number_format($refund, 0, ',', '.'), 132);
         }
-        $out[] = '└' . str_repeat('─', 130) . '┘';
-        $out[] = '';
-        
-        // ================= TANDA TANGAN =================
-        $out[] = '     ' . $this->pad('Diterima Oleh,', 36, ' ', STR_PAD_BOTH) . 
-                 '     ' . $this->pad('Diserahkan Oleh,', 36, ' ', STR_PAD_BOTH) . 
-                 '     ' . $this->pad('Disiapkan Oleh,', 36, ' ', STR_PAD_BOTH);
-        $out[] = '';
-        $out[] = '';
-        $out[] = '';
-        $out[] = '     ' . $this->pad('(____________________)', 36, ' ', STR_PAD_BOTH) . 
-                 '     ' . $this->pad('(____________________)', 36, ' ', STR_PAD_BOTH) . 
-                 '     ' . $this->pad('Admin', 36, ' ', STR_PAD_BOTH);
 
-        // Kembalikan ke mode normal (Condensed OFF \x12, Jarak Baris Normal \x1B\x32)
-        $out[] = "\x12\x1B\x32";
+        $out[] = '';
+
+        // ================= TANDA TANGAN =================
+        $out[] = '   ' . $this->pad('HORMAT KAMI,', 40, ' ', STR_PAD_BOTH) . $this->pad('', 46) . $this->pad('', 40, ' ', STR_PAD_BOTH);
+        $out[] = '   ' . $this->pad('Yang Menyerahkan', 40, ' ', STR_PAD_BOTH) . $this->pad('', 46) . $this->pad('Yang Menerima', 40, ' ', STR_PAD_BOTH);
+        $out[] = '';
+        $out[] = '';
+        $out[] = '';
+        $out[] = '   ' . $this->pad('(                      )', 40, ' ', STR_PAD_BOTH) . $this->pad('', 46) . $this->pad('(                      )', 40, ' ', STR_PAD_BOTH) . "\x12\x1B\x32";
 
         return implode("\n", $out) . "\n";
     }
 
     /**
      * Membuat faktur teks khusus 80 kolom untuk printer dot-matrix Epson LQ.
-     * Menggunakan header minimal dan tidak menampilkan informasi rekening bank.
      */
     public function generateInvoiceKhusus(array $sale, iterable $details): string
     {
         $out = [];
-        
-        // Perintah ESC/P awal untuk mengaktifkan Bold secara global, Condensed ON (\x0F), dan Line Spacing Rapat (\x1B\x30)
-        $out[] = "\x1B\x45\x0F\x1B\x30";
 
-        // ================= HEADER =================
-        // Super Bold = Bold ON (\x1B\x45) + Double Strike ON (\x1B\x47) + Double Width ON (\x1B\x57\x01) + Double Height ON (\x1B\x77\x01)
-        $bigOn = "\x1B\x45\x1B\x47\x1B\x57\x01\x1B\x77\x01";
-        // Normalkan ukuran (Double Strike OFF \x1B\x48, Double Width OFF, Double Height OFF). Bold tetap ON.
-        $bigOff = "\x1B\x48\x1B\x57\x00\x1B\x77\x00";
+        $bigOn = "\x0F\x1B\x45\x1B\x30\x1B\x57\x01";
+        $bigOff = "\x1B\x46\x1B\x57\x00";
 
-        // Baris ini ukurannya besar (Double Width): '39' di kiri, 'faktur / surat jalan' di kanan
-        $out[] = $bigOn . $this->pad('39', 32) . $this->pad('faktur / surat jalan', 34, ' ', STR_PAD_LEFT) . $bigOff;
-        
-        // Baris di bawahnya berisi nomor invoice tanpa alamat toko
-        $out[] = $this->pad('', 70) . $this->pad('no: ' . ($sale['no_invoice'] ?? '-'), 62, ' ', STR_PAD_LEFT);
+        $out[] = $bigOn . $this->pad('39', 32) . $this->pad('FAKTUR / SURAT JALAN', 34, ' ', STR_PAD_LEFT) . $bigOff;
+
+        $tgl = !empty($sale['tgl_transaksi']) ? $this->formatTanggalIndo((string) $sale['tgl_transaksi']) : '-';
+        $out[] = $this->pad('', 70) . $this->pad('NO FAKTUR : ' . ($sale['no_invoice'] ?? '-'), 62, ' ', STR_PAD_LEFT);
+        $out[] = $this->pad('', 70) . $this->pad('TANGGAL : ' . $tgl, 62, ' ', STR_PAD_LEFT);
+        $out[] = str_repeat('_', 132);
+
+        $pembeli    = strtoupper((string) ($sale['nama_pelanggan'] ?? '-'));
+        $alamat     = strtoupper((string) ($sale['alamat_pelanggan'] ?? '-'));
+        $pembayaran = !empty($sale['metode_bayar']) ? strtoupper((string) $sale['metode_bayar']) : 'CASH / TEMPO';
+
+        $out[] = $this->pad('NAMA PELANGGAN : ' . $pembeli, 132);
+        $out[] = $this->pad('ALAMAT         : ' . $alamat, 132);
+        $out[] = $this->pad('PEMBAYARAN     : ' . $pembayaran, 132);
         $out[] = '';
 
-        // ================= INFO PELANGGAN & TRANSAKSI =================
-        $out[] = '┌' . str_repeat('─', 64) . '┬' . str_repeat('─', 65) . '┐';
-        $out[] = '│' . $this->pad(' Data Pelanggan', 64) . '│' . $this->pad(' Data Transaksi', 65) . '│';
-        $out[] = '├' . str_repeat('─', 64) . '┼' . str_repeat('─', 65) . '┤';
-        
-        $pembeli = $sale['nama_pelanggan'] ?? '-';
-        $sales   = $sale['nama_sales'] ?? '-';
-        $out[] = '│' . $this->pad(' Pembeli: ' . $pembeli, 64) . '│' . $this->pad(' Sales      : ' . $sales, 65) . '│';
-        
-        $alamat = $sale['alamat_pelanggan'] ?? '-';
-        $tgl = !empty($sale['tgl_transaksi']) ? date('d-m-Y', strtotime((string) $sale['tgl_transaksi'])) : '-';
-        $out[] = '│' . $this->pad(' Alamat : ' . $alamat, 64) . '│' . $this->pad(' Tanggal    : ' . $tgl, 65) . '│';
-        $out[] = '└' . str_repeat('─', 64) . '┴' . str_repeat('─', 65) . '┘';
-        
-        // ================= TABEL BARANG =================
-        // Lebar kolom disesuaikan untuk 132 karakter: No (4), Nama Barang (67), Qty (8), Satuan (10), Harga (17), Jumlah (19)
-        $out[] = '┌' . str_repeat('─', 4) . '┬' . str_repeat('─', 67) . '┬' . str_repeat('─', 8) . '┬' . str_repeat('─', 10) . '┬' . str_repeat('─', 17) . '┬' . str_repeat('─', 19) . '┐';
-        $out[] = '│' . 
-            $this->pad(' No', 4) . '│' . 
-            $this->pad(' Nama Barang', 67) . '│' . 
-            $this->pad('Qty', 8, ' ', STR_PAD_BOTH) . '│' . 
-            $this->pad(' Satuan', 10) . '│' . 
-            $this->pad('Harga', 17, ' ', STR_PAD_BOTH) . '│' . 
-            $this->pad('Jumlah', 19, ' ', STR_PAD_BOTH) . '│';
-        $out[] = '├' . str_repeat('─', 4) . '┼' . str_repeat('─', 67) . '┼' . str_repeat('─', 8) . '┼' . str_repeat('─', 10) . '┼' . str_repeat('─', 17) . '┼' . str_repeat('─', 19) . '┤';
-        
+        $out[] = $this->pad(' NO', 6) .
+                 $this->pad('ITEM', 64) .
+                 $this->pad('QTY', 10, ' ', STR_PAD_BOTH) .
+                 $this->pad('SATUAN', 12, ' ', STR_PAD_BOTH) .
+                 $this->pad('HARGA', 18, ' ', STR_PAD_BOTH) .
+                 $this->pad('JUMLAH', 22, ' ', STR_PAD_BOTH);
+        $out[] = str_repeat('_', 132);
+
         $number = 1;
         $total = (int) ($sale['total_belanja'] ?? 0);
         $refund = (int) ($sale['refund_total'] ?? 0);
         $netTotal = max(0, $total - $refund);
-        
-        $itemsCount = count($details);
-        $currentIndex = 0;
 
         foreach ($details as $detail) {
-            $name = $detail->product?->nama_barang ?? $detail->nama_barang ?? $detail->kode_barang ?? '-';
-            $unit = $detail->product?->satuan ?? $detail->satuan ?? 'Unit';
+            $name = strtoupper((string) ($detail->product?->nama_barang ?? $detail->nama_barang ?? $detail->kode_barang ?? '-'));
+            $unit = strtoupper((string) ($detail->product?->satuan ?? $detail->satuan ?? 'Unit'));
             $qty = (float) ($detail->qty ?? 0);
             $price = (int) ($detail->harga_jual ?? 0);
             $subtotal = (int) ($detail->subtotal ?? round($qty * $price));
 
-            $out[] = '│' . 
-                     $this->pad(' ' . $number++, 4) . '│' . 
-                     $this->pad(' ' . $name, 67) . '│' . 
-                     $this->pad(' ' . $this->formatQty($qty), 8, ' ', STR_PAD_RIGHT) . '│' . 
-                     $this->pad(' ' . $unit, 10) . '│' . 
-                     $this->pad(' ' . number_format($price, 0, ',', '.'), 17, ' ', STR_PAD_RIGHT) . '│' . 
-                     $this->pad(' ' . number_format($subtotal, 0, ',', '.'), 19, ' ', STR_PAD_RIGHT) . '│';
-            
-            $currentIndex++;
-            if ($currentIndex < $itemsCount) {
-                $out[] = '├' . str_repeat('─', 4) . '┼' . str_repeat('─', 67) . '┼' . str_repeat('─', 8) . '┼' . str_repeat('─', 10) . '┼' . str_repeat('─', 17) . '┼' . str_repeat('─', 19) . '┤';
-            }
-        }
-        
-        // Garis batas sebelum TOTAL: Gabungan kolom 1-5 sepanjang 110 karakter
-        $out[] = '├' . str_repeat('─', 110) . '┼' . str_repeat('─', 19) . '┤';
-        $out[] = '│' . $this->pad('GRAND TOTAL', 110, ' ', STR_PAD_BOTH) . '│' . $this->pad(' Rp ' . number_format($netTotal, 0, ',', '.'), 19, ' ', STR_PAD_RIGHT) . '│';
-        $out[] = '└' . str_repeat('─', 110) . '┴' . str_repeat('─', 19) . '┘';
-        
-        $out[] = '';
-        
-        // ================= TANDA TANGAN =================
-        $out[] = '     ' . $this->pad('Diterima Oleh,', 36, ' ', STR_PAD_BOTH) . 
-                 '     ' . $this->pad('Diserahkan Oleh,', 36, ' ', STR_PAD_BOTH) . 
-                 '     ' . $this->pad('Disiapkan Oleh,', 36, ' ', STR_PAD_BOTH);
-        $out[] = '';
-        $out[] = '';
-        $out[] = '';
-        $out[] = '     ' . $this->pad('(____________________)', 36, ' ', STR_PAD_BOTH) . 
-                 '     ' . $this->pad('(____________________)', 36, ' ', STR_PAD_BOTH) . 
-                 '     ' . $this->pad('Admin', 36, ' ', STR_PAD_BOTH);
+            $hargaCol  = ' Rp ' . $this->pad(number_format($price, 0, ',', '.'), 12, ' ', STR_PAD_LEFT) . '  ';
+            $jumlahCol = ' Rp ' . $this->pad(number_format($subtotal, 0, ',', '.'), 16, ' ', STR_PAD_LEFT) . '  ';
 
-        // Kembalikan ke mode normal (Condensed OFF \x12, Jarak Baris Normal \x1B\x32)
-        $out[] = "\x12\x1B\x32";
+            $out[] = $this->pad(' ' . $number++, 6) .
+                     $this->pad($name, 64) .
+                     $this->pad($this->formatQty($qty), 10, ' ', STR_PAD_BOTH) .
+                     $this->pad($unit, 12, ' ', STR_PAD_BOTH) .
+                     $hargaCol .
+                     $jumlahCol;
+        }
+
+        $out[] = '';
+        $totalCol = ' Rp ' . $this->pad(number_format($netTotal, 0, ',', '.'), 16, ' ', STR_PAD_LEFT) . '  ';
+        $out[] = $this->pad('', 92) .
+                 $this->pad('GRAND TOTAL', 18, ' ', STR_PAD_BOTH) .
+                 $totalCol;
+        $out[] = str_repeat('_', 132);
+        $out[] = '';
+
+        $out[] = '   ' . $this->pad('HORMAT KAMI,', 40, ' ', STR_PAD_BOTH) . $this->pad('', 46) . $this->pad('', 40, ' ', STR_PAD_BOTH);
+        $out[] = '   ' . $this->pad('Yang Menyerahkan', 40, ' ', STR_PAD_BOTH) . $this->pad('', 46) . $this->pad('Yang Menerima', 40, ' ', STR_PAD_BOTH);
+        $out[] = '';
+        $out[] = '';
+        $out[] = '';
+        $out[] = '   ' . $this->pad('(                      )', 40, ' ', STR_PAD_BOTH) . $this->pad('', 46) . $this->pad('(                      )', 40, ' ', STR_PAD_BOTH) . "\x12\x1B\x32";
 
         return implode("\n", $out) . "\n";
     }
@@ -239,103 +202,96 @@ class EpsonEscpService
 
         for ($copy = 0; $copy < $copies; $copy++) {
             $out = [];
-            
-            // Perintah ESC/P awal untuk mengaktifkan Bold secara global, Condensed ON (\x0F), dan Line Spacing Rapat (\x1B\x30) per rangkap
-            $out[] = "\x1B\x45\x0F\x1B\x30";
-            
-            // Header
-            $bigOn = "\x1B\x45\x1B\x47\x1B\x57\x01\x1B\x77\x01";
-            $bigOff = "\x1B\x48\x1B\x57\x00\x1B\x77\x00";
 
-            // Baris ini ukurannya besar (Double Width), jadi dalam Condensed Mode total lebarnya 66 karakter double-width (32 + 34)
-            $out[] = $bigOn . $this->pad('TOKO BANGUNAN 39', 32) . $this->pad('Surat Jalan / Faktur', 34, ' ', STR_PAD_LEFT) . $bigOff;
-            
-            // Baris di bawahnya menggunakan normal-condensed (Total 132 karakter: 70 + 62)
-            $out[] = $this->pad('Jl. Pramuka Cikondang Kota Sukabumi', 70) . $this->pad($labels[$copy] ?? ('SALINAN ' . ($copy + 1)), 62, ' ', STR_PAD_LEFT);
-            $out[] = $this->pad('Telp: 085659599869', 132);
+            $logoBands = $this->buildLogoEscpBitImage('', 96, 72);
+
+            $titleOn  = "\x12\x1B\x4D\x1B\x45\x1B\x33\x18";
+            $titleOff = "\x0F\x1B\x50\x1B\x46";
+            $fullTitle12 = $this->pad('TOKO BANGUNAN INDOSATU CIBOLANG', 96, ' ', STR_PAD_BOTH);
+            $namaToko    = mb_substr($fullTitle12, 0, 70, 'UTF-8');
+            $out[] = $titleOn . $namaToko . $titleOff . ($logoBands[0] ?? '');
+
+            $subKopLines = [
+                'Alamat : Jl. Raya cibolang cisaat kab. Sukabumi',
+                'No tlp : 0857-2290-9552',
+            ];
+
+            foreach ($subKopLines as $idx => $subText) {
+                $fullCenteredSub = $this->pad($subText, 132, ' ', STR_PAD_BOTH);
+                $centeredSub     = mb_substr($fullCenteredSub, 0, 96, 'UTF-8');
+                $band = $logoBands[$idx + 1] ?? '';
+                $out[] = $centeredSub . $band;
+            }
+
+            $out[] = "\x0F\x1B\x46\x1B\x30";
+
+            $noSJ  = $delivery->no_surat_jalan ?? ($delivery->no_invoice ?? '-');
+            $tgl   = !empty($delivery->tgl_terbit) ? $this->formatTanggalIndo((string) $delivery->tgl_terbit) : '-';
+            $label = $labels[$copy] ?? ('SALINAN ' . ($copy + 1));
+
+            $out[] = $this->pad('SURAT JALAN (' . $label . ')', 70) . $this->pad('NO SJ   : ' . $noSJ, 62, ' ', STR_PAD_LEFT);
+            $out[] = $this->pad('', 70) . $this->pad('TANGGAL : ' . $tgl, 62, ' ', STR_PAD_LEFT);
+            $out[] = str_repeat('_', 132);
+
+            $pembeli    = strtoupper((string) ($delivery->nama_pelanggan ?? '-'));
+            $alamat     = strtoupper((string) ($delivery->alamat_tujuan ?? '-'));
+            $sopir      = strtoupper((string) ($delivery->nama_sopir ?? '-'));
+            $plat       = strtoupper((string) ($delivery->plat_nomor ?? '-'));
+            $pembayaran = !empty($delivery->metode_bayar) ? strtoupper((string) $delivery->metode_bayar) : 'CASH / TEMPO';
+
+            $out[] = $this->pad('NAMA PELANGGAN : ' . $pembeli, 82) . $this->pad('SOPIR : ' . $sopir, 50, ' ', STR_PAD_LEFT);
+            $out[] = $this->pad('ALAMAT         : ' . $alamat, 82) . $this->pad('PLAT  : ' . $plat, 50, ' ', STR_PAD_LEFT);
+            $out[] = $this->pad('PEMBAYARAN     : ' . $pembayaran, 132);
             $out[] = '';
 
-            // Info Box
-            $out[] = '┌' . str_repeat('─', 64) . '┬' . str_repeat('─', 65) . '┐';
-            $out[] = '│' . $this->pad(' Data Pengiriman', 64) . '│' . $this->pad(' Data Transaksi', 65) . '│';
-            $out[] = '├' . str_repeat('─', 64) . '┼' . str_repeat('─', 65) . '┤';
-            
-            $pembeli = $delivery->nama_pelanggan ?? '-';
-            $alamat  = $delivery->alamat_tujuan ?? '-';
-            $sopir   = $delivery->nama_sopir ?? '-';
-            $plat    = $delivery->plat_nomor ?? '-';
-            $noInv   = $delivery->no_invoice ?? '-';
-            $noSJ    = $delivery->no_surat_jalan ?? '-';
-            $tgl     = !empty($delivery->tgl_terbit) ? date('d-m-Y', strtotime((string) $delivery->tgl_terbit)) : '-';
-
-            $out[] = '│' . $this->pad(' Pembeli: ' . $pembeli, 64) . '│' . $this->pad(' No SJ   : ' . $noSJ, 65) . '│';
-            $out[] = '│' . $this->pad(' Alamat : ' . $alamat, 64) . '│' . $this->pad(' No Inv  : ' . $noInv, 65) . '│';
-            $out[] = '│' . $this->pad(' Sopir  : ' . $sopir, 64) . '│' . $this->pad(' Tanggal : ' . $tgl, 65) . '│';
-            $out[] = '│' . $this->pad(' Plat   : ' . $plat, 64) . '│' . $this->pad('', 65) . '│';
-            $out[] = '└' . str_repeat('─', 64) . '┴' . str_repeat('─', 65) . '┘';
-            
-            // Table
-            // Lebar kolom disesuaikan untuk 132 karakter: No (4), Nama Barang (67), Qty (8), Satuan (10), Harga (17), Jumlah (19)
-            $out[] = '┌' . str_repeat('─', 4) . '┬' . str_repeat('─', 67) . '┬' . str_repeat('─', 8) . '┬' . str_repeat('─', 10) . '┬' . str_repeat('─', 17) . '┬' . str_repeat('─', 19) . '┐';
-            $out[] = '│' . 
-                $this->pad(' No', 4) . '│' . 
-                $this->pad(' Nama Barang', 67) . '│' . 
-                $this->pad('Qty', 8, ' ', STR_PAD_BOTH) . '│' . // Rata Tengah
-                $this->pad(' Satuan', 10) . '│' . 
-                $this->pad('Harga', 17, ' ', STR_PAD_BOTH) . '│' . // Rata Tengah
-                $this->pad('Jumlah', 19, ' ', STR_PAD_BOTH) . '│'; // Rata Tengah
-            $out[] = '├' . str_repeat('─', 4) . '┼' . str_repeat('─', 67) . '┼' . str_repeat('─', 8) . '┼' . str_repeat('─', 10) . '┼' . str_repeat('─', 17) . '┼' . str_repeat('─', 19) . '┤';
+            $out[] = $this->pad(' NO', 6) .
+                     $this->pad('ITEM', 64) .
+                     $this->pad('QTY', 10, ' ', STR_PAD_BOTH) .
+                     $this->pad('SATUAN', 12, ' ', STR_PAD_BOTH) .
+                     $this->pad('HARGA', 18, ' ', STR_PAD_BOTH) .
+                     $this->pad('JUMLAH', 22, ' ', STR_PAD_BOTH);
+            $out[] = str_repeat('_', 132);
 
             $grandTotal = 0;
-            $itemsCount = count($delivery->details ?? []);
-            $currentIndex = 0;
 
             foreach ($delivery->details ?? [] as $index => $detail) {
-                $name = $detail->product?->nama_barang ?? $detail->kode_barang ?? '-';
-                $unit = $detail->product?->satuan ?? 'Unit';
+                $name = strtoupper((string) ($detail->product?->nama_barang ?? $detail->kode_barang ?? '-'));
+                $unit = strtoupper((string) ($detail->product?->satuan ?? 'Unit'));
                 $qty = (float) ($detail->qty_kirim ?? 0);
                 $subtotal = (int) ($detail->total_belanja ?? 0);
                 $price = $qty > 0 ? (int) round($subtotal / $qty) : 0;
                 $grandTotal += $subtotal;
 
-                $out[] = '│' . 
-                    $this->pad(' ' . ($index + 1), 4) . '│' . 
-                    $this->pad(' ' . $name, 67) . '│' . 
-                    $this->pad(' ' . $this->formatQty($qty), 8, ' ', STR_PAD_RIGHT) . '│' . // Rata Kiri dengan spasi awalan
-                    $this->pad(' ' . $unit, 10) . '│' . 
-                    $this->pad(' ' . number_format($price, 0, ',', '.'), 17, ' ', STR_PAD_RIGHT) . '│' . // Rata Kiri
-                    $this->pad(' ' . number_format($subtotal, 0, ',', '.'), 19, ' ', STR_PAD_RIGHT) . '│'; // Rata Kiri
+                $hargaCol  = ' Rp ' . $this->pad(number_format($price, 0, ',', '.'), 12, ' ', STR_PAD_LEFT) . '  ';
+                $jumlahCol = ' Rp ' . $this->pad(number_format($subtotal, 0, ',', '.'), 16, ' ', STR_PAD_LEFT) . '  ';
 
-                $currentIndex++;
-                // Tambahkan garis tengah jika ini BUKAN baris barang terakhir
-                if ($currentIndex < $itemsCount) {
-                    $out[] = '├' . str_repeat('─', 4) . '┼' . str_repeat('─', 67) . '┼' . str_repeat('─', 8) . '┼' . str_repeat('─', 10) . '┼' . str_repeat('─', 17) . '┼' . str_repeat('─', 19) . '┤';
-                }
+                $out[] = $this->pad(' ' . ($index + 1), 6) .
+                         $this->pad($name, 64) .
+                         $this->pad($this->formatQty($qty), 10, ' ', STR_PAD_BOTH) .
+                         $this->pad($unit, 12, ' ', STR_PAD_BOTH) .
+                         $hargaCol .
+                         $jumlahCol;
             }
 
-            // Garis batas sebelum TOTAL: Gabungan kolom 1-5 sepanjang 110 karakter (4+67+8+10+17 + 4 pembatas) + pembatas 1 + Jumlah 19
-            $out[] = '├' . str_repeat('─', 110) . '┼' . str_repeat('─', 19) . '┤';
-            $out[] = '│' . $this->pad('GRAND TOTAL', 110, ' ', STR_PAD_BOTH) . '│' . $this->pad(' Rp ' . number_format($grandTotal, 0, ',', '.'), 19, ' ', STR_PAD_RIGHT) . '│';
-            $out[] = '└' . str_repeat('─', 110) . '┴' . str_repeat('─', 19) . '┘';
-            
+            $out[] = '';
+            $totalCol = ' Rp ' . $this->pad(number_format($grandTotal, 0, ',', '.'), 16, ' ', STR_PAD_LEFT) . '  ';
+            $out[] = $this->pad('', 92) .
+                     $this->pad('TOTAL', 18, ' ', STR_PAD_BOTH) .
+                     $totalCol;
+            $out[] = str_repeat('_', 132);
+
             if (!empty($delivery->catatan)) {
-                $out[] = 'Catatan: ' . $this->pad((string)$delivery->catatan, 120);
-                $out[] = '';
+                $out[] = $this->pad('Catatan : ' . (string) $delivery->catatan, 132);
             }
 
-            // TTD
-            $out[] = '     ' . $this->pad('Diterima Oleh,', 36, ' ', STR_PAD_BOTH) . 
-                     '     ' . $this->pad('Diserahkan Oleh,', 36, ' ', STR_PAD_BOTH) . 
-                     '     ' . $this->pad('Disiapkan Oleh,', 36, ' ', STR_PAD_BOTH);
             $out[] = '';
-            $out[] = '';
-            $out[] = '';
-            $out[] = '     ' . $this->pad('(____________________)', 36, ' ', STR_PAD_BOTH) . 
-                     '     ' . $this->pad('(____________________)', 36, ' ', STR_PAD_BOTH) . 
-                     '     ' . $this->pad('Kasir TB 39', 36, ' ', STR_PAD_BOTH);
 
-            // Kembalikan ke mode normal di akhir rangkap (Condensed OFF \x12, Jarak Baris Normal \x1B\x32)
-            $out[] = "\x12\x1B\x32";
+            $out[] = '   ' . $this->pad('HORMAT KAMI,', 40, ' ', STR_PAD_BOTH) . $this->pad('', 46) . $this->pad('', 40, ' ', STR_PAD_BOTH);
+            $out[] = '   ' . $this->pad('Yang Menyerahkan', 40, ' ', STR_PAD_BOTH) . $this->pad('', 46) . $this->pad('Yang Menerima', 40, ' ', STR_PAD_BOTH);
+            $out[] = '';
+            $out[] = '';
+            $out[] = '';
+            $out[] = '   ' . $this->pad('(                      )', 40, ' ', STR_PAD_BOTH) . $this->pad('', 46) . $this->pad('(                      )', 40, ' ', STR_PAD_BOTH) . "\x12\x1B\x32";
 
             $blocks[] = implode("\n", $out);
         }
@@ -343,9 +299,109 @@ class EpsonEscpService
         return implode("\n\n\n\n", $blocks) . "\n";
     }
 
-    /**
-     * Helper presisi untuk mengatur lebar kolom dan padding text
-     */
+    private function formatTanggalIndo(string $dateStr): string
+    {
+        $ts = strtotime($dateStr);
+        if ($ts === false) {
+            return $dateStr;
+        }
+
+        $bulan = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+        ];
+
+        $hari = (int) date('j', $ts);
+        $bln  = $bulan[(int) date('n', $ts)] ?? date('m', $ts);
+        $thn  = date('Y', $ts);
+
+        return "{$hari} {$bln} {$thn}";
+    }
+
+    private function buildLogoEscpBitImage(string $imagePath = '', int $targetWidth = 96, int $targetHeight = 72): array
+    {
+        if (! extension_loaded('gd')) {
+            return [];
+        }
+
+        $path = $imagePath !== '' ? $imagePath : (function_exists('public_path') ? public_path('logo.png') : '');
+        if (! is_string($path) || $path === '' || ! is_file($path)) {
+            $fallback = function_exists('base_path') ? base_path('public/logo.png') : '';
+            $path = (is_string($fallback) && is_file($fallback)) ? $fallback : '';
+        }
+        if ($path === '' || ! is_file($path)) {
+            return [];
+        }
+
+        $src = @imagecreatefrompng($path);
+        if (! $src) {
+            return [];
+        }
+
+        $srcW = imagesx($src);
+        $srcH = imagesy($src);
+        $dst = imagecreatetruecolor($targetWidth, $targetHeight);
+        $white = imagecolorallocate($dst, 255, 255, 255);
+        imagefill($dst, 0, 0, $white);
+
+        for ($y = 0; $y < $srcH; $y++) {
+            for ($x = 0; $x < $srcW; $x++) {
+                $rgba = imagecolorat($src, $x, $y);
+                $a = ($rgba & 0x7F000000) >> 24;
+                if ($a > 0) {
+                    $r = ($rgba >> 16) & 0xFF;
+                    $g = ($rgba >> 8) & 0xFF;
+                    $b = $rgba & 0xFF;
+                    $alpha = $a / 127;
+                    $r = (int) round($r * (1 - $alpha) + 255 * $alpha);
+                    $g = (int) round($g * (1 - $alpha) + 255 * $alpha);
+                    $b = (int) round($b * (1 - $alpha) + 255 * $alpha);
+                    imagesetpixel($src, $x, $y, imagecolorallocate($src, $r, $g, $b));
+                }
+            }
+        }
+
+        imagecopyresampled($dst, $src, 0, 0, 0, 0, $targetWidth, $targetHeight, $srcW, $srcH);
+
+        $bands = [];
+        $nL = $targetWidth & 0xFF;
+        $nH = ($targetWidth >> 8) & 0xFF;
+        // ESC * m=39 (chr(0x27)) = 24-dot triple-density (180x180 dpi)
+        $header = "\x1B\x2A\x27" . chr($nL) . chr($nH);
+
+        for ($band = 0; $band < (int) ceil($targetHeight / 24); $band++) {
+            $bytes = '';
+            $yBase = $band * 24;
+            for ($x = 0; $x < $targetWidth; $x++) {
+                for ($byteIdx = 0; $byteIdx < 3; $byteIdx++) {
+                    $byte = 0;
+                    for ($bit = 0; $bit < 8; $bit++) {
+                        $y = $yBase + ($byteIdx * 8) + $bit;
+                        if ($y >= $targetHeight) {
+                            continue;
+                        }
+                        $rgb = imagecolorat($dst, $x, $y);
+                        $r = ($rgb >> 16) & 0xFF;
+                        $g = ($rgb >> 8) & 0xFF;
+                        $b = ($rgb & 0xFF);
+                        $luminance = (int) round(0.299 * $r + 0.587 * $g + 0.114 * $b);
+                        if ($luminance < 170) {
+                            $byte |= (1 << (7 - $bit));
+                        }
+                    }
+                    $bytes .= chr($byte);
+                }
+            }
+            $bands[] = $header . $bytes;
+        }
+
+        imagedestroy($src);
+        imagedestroy($dst);
+
+        return $bands;
+    }
+
     private function formatQty(float|int $qty): string
     {
         $val = (float) $qty;

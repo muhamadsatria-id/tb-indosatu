@@ -35,59 +35,121 @@
     }
 @endphp
 
-<section aria-label="Ringkasan metrik hari ini" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
-    <article class="h-full bg-primary text-on-primary border border-primary rounded-md p-5 flex flex-col justify-between gap-4">
-        <header class="flex items-center justify-between gap-2">
-            <h2 class="font-label text-label-md text-inverse-primary">Total Omset Hari Ini</h2>
-            <span class="w-8 h-8 rounded-sm bg-primary-container text-on-primary-container inline-flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-[18px]">payments</span>
-            </span>
-        </header>
-        <div>
-            <p class="font-display text-headline-lg text-on-primary tabular-nums">Rp {{ number_format((float) ($total_omset ?? 0), 0, ',', '.') }}</p>
-            <p class="font-body text-body-sm text-inverse-primary mt-1">Ringkasan penjualan hari ini</p>
-        </div>
-    </article>
+<div x-data="{
+        activeSlide: 0,
+        totalSlides: 4,
+        scrollToSlide(index) {
+            const track = this.$refs.sliderTrack;
+            const slide = track.children[index];
+            if (slide) {
+                track.scrollTo({ left: slide.offsetLeft - track.offsetLeft, behavior: 'smooth' });
+                this.activeSlide = index;
+            }
+        },
+        updateActiveSlide() {
+            const track = this.$refs.sliderTrack;
+            const scrollLeft = track.scrollLeft;
+            const slideWidth = track.children[0]?.offsetWidth || 1;
+            this.activeSlide = Math.round(scrollLeft / slideWidth);
+        }
+    }" class="relative">
 
-    <article class="h-full bg-surface-container-lowest border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-4">
-        <header class="flex items-center justify-between gap-2">
-            <h2 class="font-label text-label-md text-on-surface-variant">Piutang Berjalan</h2>
-            <span class="w-8 h-8 rounded-sm bg-warning-container text-on-warning-container inline-flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
-            </span>
-        </header>
-        <div>
-            <p class="font-headline text-headline-lg text-on-surface tabular-nums">Rp {{ number_format((float) ($piutang_berjalan ?? 0), 0, ',', '.') }}</p>
-            <p class="font-body text-body-sm text-on-surface-variant mt-1">Saldo piutang belum tertagih</p>
-        </div>
-    </article>
+    <!-- Container Utama: Slider di HP, Grid Normal di Tablet/Desktop -->
+    <section
+        x-ref="sliderTrack"
+        @scroll.debounce.50ms="updateActiveSlide()"
+        aria-label="Ringkasan metrik hari ini"
+        class="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-2 scroll-smooth sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-5 sm:overflow-visible sm:pb-0 items-stretch [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
 
-    <article class="h-full bg-surface-container-lowest border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-4">
-        <header class="flex items-center justify-between gap-2">
-            <h2 class="font-label text-label-md text-on-surface-variant">Nota Terbit Hari Ini</h2>
-            <span class="w-8 h-8 rounded-sm bg-primary text-primary-container inline-flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-[18px]">receipt_long</span>
-            </span>
-        </header>
-        <div>
-            <p class="font-headline text-headline-lg text-on-surface tabular-nums">{{ number_format((int) ($nota_terbit ?? 0), 0, ',', '.') }} Nota</p>
-            <p class="font-body text-body-sm text-on-surface-variant mt-1">Periode {{ ($filter ?? 'mingguan') === 'bulanan' ? 'bulanan' : 'mingguan' }}</p>
-        </div>
-    </article>
+        <article class="min-w-[85%] shrink-0 snap-start sm:min-w-0 h-full bg-primary text-on-primary border border-primary rounded-md p-5 flex flex-col justify-between gap-4">
+            <header class="flex items-center justify-between gap-2">
+                <h2 class="font-label text-label-md text-inverse-primary">Total Omset Hari Ini</h2>
+                <span class="w-8 h-8 rounded-sm bg-primary-container text-on-primary-container inline-flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px]">payments</span>
+                </span>
+            </header>
+            <div>
+                <p class="font-display text-headline-lg text-on-primary tabular-nums">Rp {{ number_format((float) ($total_omset ?? 0), 0, ',', '.') }}</p>
+                <p class="font-body text-body-sm text-inverse-primary mt-1">Ringkasan penjualan hari ini</p>
+            </div>
+        </article>
 
-    <article class="h-full bg-surface-container-lowest border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-4">
-        <header class="flex items-center justify-between gap-2">
-            <h2 class="font-label text-label-md text-on-surface-variant">Pengguna Aktif</h2>
-            <span class="w-8 h-8 rounded-sm bg-success-container text-on-success-container inline-flex items-center justify-center shrink-0">
-                <span class="material-symbols-outlined text-[18px]">person</span>
-            </span>
-        </header>
-        <div>
-            <p class="font-headline text-headline-lg text-on-surface truncate">{{ $user_aktif ?? 'Admin' }} <span class="font-body text-body-md text-on-surface-variant">(Anda)</span></p>
-            <p class="font-body text-body-sm text-on-success-container mt-1">Sesi aktif sekarang</p>
+        <article class="min-w-[85%] shrink-0 snap-start sm:min-w-0 h-full bg-surface-container-lowest border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-4">
+            <header class="flex items-center justify-between gap-2">
+                <h2 class="font-label text-label-md text-on-surface-variant">Piutang Berjalan</h2>
+                <span class="w-8 h-8 rounded-sm bg-primary text-primary-container inline-flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
+                </span>
+            </header>
+            <div>
+                <p class="font-headline text-headline-lg text-on-surface tabular-nums">Rp {{ number_format((float) ($piutang_berjalan ?? 0), 0, ',', '.') }}</p>
+                <p class="font-body text-body-sm text-on-surface-variant mt-1">Saldo piutang belum tertagih</p>
+            </div>
+        </article>
+
+        <article class="min-w-[85%] shrink-0 snap-start sm:min-w-0 h-full bg-surface-container-lowest border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-4">
+            <header class="flex items-center justify-between gap-2">
+                <h2 class="font-label text-label-md text-on-surface-variant">Nota Terbit Hari Ini</h2>
+                <span class="w-8 h-8 rounded-sm bg-primary text-primary-container inline-flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px]">receipt_long</span>
+                </span>
+            </header>
+            <div>
+                <p class="font-headline text-headline-lg text-on-surface tabular-nums">{{ number_format((int) ($nota_terbit ?? 0), 0, ',', '.') }} Nota</p>
+                <p class="font-body text-body-sm text-on-surface-variant mt-1">Periode {{ ($filter ?? 'mingguan') === 'bulanan' ? 'bulanan' : 'mingguan' }}</p>
+            </div>
+        </article>
+
+        <article class="min-w-[85%] shrink-0 snap-start sm:min-w-0 h-full bg-surface-container-lowest border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-4">
+            <header class="flex items-center justify-between gap-2">
+                <h2 class="font-label text-label-md text-on-surface-variant">Pengguna Aktif</h2>
+                <span class="w-8 h-8 rounded-sm bg-primary text-primary-container inline-flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-[18px]">person</span>
+                </span>
+            </header>
+            <div>
+                <p class="font-headline text-headline-lg text-on-surface truncate">{{ $user_aktif ?? 'Admin' }} <span class="font-body text-body-md text-on-surface-variant">(Anda)</span></p>
+                <p class="font-body text-body-sm text-on-success-container mt-1">Sesi aktif sekarang</p>
+            </div>
+        </article>
+    </section>
+
+    <!-- Kontrol Navigasi & Dot Indikator (Hanya Muncul di Mode HP / < sm) -->
+    <div class="flex sm:hidden items-center justify-between mt-2 px-1">
+        <!-- Indikator Titik (Dots) -->
+        <div class="flex items-center gap-1.5">
+            <template x-for="i in totalSlides" :key="i">
+                <button
+                    type="button"
+                    @click="scrollToSlide(i - 1)"
+                    :aria-label="'Slide ' + i"
+                    class="h-1.5 rounded-full transition-all duration-200"
+                    :class="activeSlide === (i - 1) ? 'w-5 bg-primary' : 'w-1.5 bg-outline-variant'">
+                </button>
+            </template>
         </div>
-    </article>
-</section>
+
+        <!-- Tombol Geser Kiri / Kanan -->
+        <div class="flex items-center gap-1.5">
+            <!-- <button
+                type="button"
+                @click="scrollToSlide(Math.max(0, activeSlide - 1))"
+                :disabled="activeSlide === 0"
+                aria-label="Sebelumnya"
+                class="w-7 h-7 rounded-sm border border-outline-variant bg-surface-container-lowest text-on-surface inline-flex items-center justify-center disabled:opacity-40">
+                <span class="material-symbols-outlined text-[16px]">chevron_left</span>
+            </button>
+            <button
+                type="button"
+                @click="scrollToSlide(Math.min(totalSlides - 1, activeSlide + 1))"
+                :disabled="activeSlide === totalSlides - 1"
+                aria-label="Berikutnya"
+                class="w-7 h-7 rounded-sm border border-outline-variant bg-surface-container-lowest text-on-surface inline-flex items-center justify-center disabled:opacity-40">
+                <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+            </button> -->
+        </div>
+    </div>
+</div>
 
 <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
     <div class="lg:col-span-8 flex flex-col gap-6">
@@ -114,11 +176,11 @@
                         <span class="font-label text-label-md text-on-surface">Omset (Rp)</span>
                     </div>
                     <div class="flex items-center gap-2">
-                        <span class="w-3 h-3 rounded-md bg-success inline-block"></span>
+                        <span class="w-3 h-3 rounded-md bg-on-secondary-fixed-variant inline-block"></span>
                         <span class="font-label text-label-md text-on-surface">Jumlah Nota</span>
                     </div>
                 </div>
-                <p class="px-2.5 py-1 rounded-md bg-success-container text-on-success-container font-mono text-mono-sm tabular-nums">
+                <p class="px-2.5 py-1 rounded-md bg-primary text-on-primary font-mono text-mono-sm tabular-nums">
                     Total {{ ($filter ?? 'mingguan') === 'bulanan' ? 'Bulan Ini' : '7 Hari' }}: Rp {{ number_format(array_sum($omset), 0, ',', '.') }} • {{ number_format(array_sum($nota), 0, ',', '.') }} Nota
                 </p>
             </div>
@@ -134,22 +196,22 @@
                         <text x="54" y="{{ $axis[1] }}" text-anchor="end" fill="#4a5244" font-family="Spline Sans Mono, monospace" font-size="11">{{ $axis[0] }}</text>
                     @endforeach
                     @foreach (['4 Nota' => 34, '3' => 84, '2' => 134, '1' => 184, '0' => 234] as $label => $axisY)
-                        <text x="634" y="{{ $axisY }}" text-anchor="start" fill="#3f6212" font-family="Spline Sans Mono, monospace" font-size="11">{{ $label }}</text>
+                        <text x="634" y="{{ $axisY }}" text-anchor="start" fill="#133685" font-family="Spline Sans Mono, monospace" font-size="11">{{ $label }}</text>
                     @endforeach
 
                     @foreach ($bars as $bar)
-                        <rect x="{{ $bar['x'] }}" y="{{ $bar['y'] }}" width="32" height="{{ $bar['height'] }}" rx="6" fill="{{ $bar['highlight'] ? '#1b2814' : '#3f6212' }}" opacity="{{ $bar['highlight'] ? '1' : '0.88' }}"></rect>
+                        <rect x="{{ $bar['x'] }}" y="{{ $bar['y'] }}" width="32" height="{{ $bar['height'] }}" rx="6" fill="{{ $bar['highlight'] ? '#133562' : '#133685' }}" opacity="{{ $bar['highlight'] ? '1' : '0.88' }}"></rect>
                     @endforeach
 
                     @if (count($points) > 1)
-                        <polyline fill="none" stroke="#65a30d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="{{ implode(' ', $points) }}"></polyline>
+                        <polyline fill="none" stroke="#db191d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="{{ implode(' ', $points) }}"></polyline>
                     @endif
                     @foreach ($circles as $circle)
-                        <circle cx="{{ $circle['cx'] }}" cy="{{ $circle['cy'] }}" r="4.5" fill="{{ $circle['highlight'] ? '#ffffff' : '#a3e635' }}" stroke="{{ $circle['highlight'] ? '#65a30d' : '#1b2814' }}" stroke-width="2"></circle>
+                        <circle cx="{{ $circle['cx'] }}" cy="{{ $circle['cy'] }}" r="4.5" fill="{{ $circle['highlight'] ? '#ffffff' : '#ffffff' }}" stroke="{{ $circle['highlight'] ? '#133562' : '#133562' }}" stroke-width="2"></circle>
                     @endforeach
 
                     @foreach ($bars as $bar)
-                        <text x="{{ $bar['x'] + 16 }}" y="254" text-anchor="middle" fill="{{ $bar['highlight'] ? '#1b2814' : '#4a5244' }}" font-family="Instrument Sans, sans-serif" font-size="12" font-weight="{{ $bar['highlight'] ? '700' : '500' }}">{{ $bar['label'] }}</text>
+                        <text x="{{ $bar['x'] + 16 }}" y="254" text-anchor="middle" fill="{{ $bar['highlight'] ? '#133562' : '#4a5244' }}" font-family="Instrument Sans, sans-serif" font-size="12" font-weight="{{ $bar['highlight'] ? '700' : '500' }}">{{ $bar['label'] }}</text>
                     @endforeach
                 </svg>
             </div>
@@ -161,7 +223,7 @@
                     <h2 class="font-headline text-headline-md text-on-surface">Pembayaran Terbaru</h2>
                     <p class="font-body text-body-sm text-on-surface-variant mt-0.5">Pembayaran piutang tempo terbaru</p>
                 </div>
-                <a href="{{ route('riwayat-pembayaran.index') }}" class="px-2.5 py-1 rounded bg-success-container text-on-success-container font-label text-label-md hover:opacity-90 transition-opacity">Lihat Semua</a>
+                <a href="{{ route('riwayat-pembayaran.index') }}" class="px-2.5 py-1 rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90 transition-opacity">Lihat Semua</a>
             </header>
 
             <div class="overflow-x-auto">
@@ -197,7 +259,7 @@
         <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-5 flex flex-col gap-5">
             <header class="flex items-center justify-between gap-2">
                 <h2 class="font-headline text-headline-md text-on-surface">Stok Kritis</h2>
-                <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-error-container text-on-error-container">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-on-secondary-fixed-variant">
                     <span class="font-label text-label-sm">PERINGATAN</span>
                 </span>
             </header>
@@ -212,7 +274,7 @@
                         <span class="font-label text-label-md text-on-surface whitespace-nowrap">{{ (int) ($stok->sisa_stok ?? 0) }} {{ $stok->satuan ?? 'Unit' }}</span>
                     </div>
                 @empty
-                    <span class="material-symbols-outlined text-[24px] text-secondary">verified</span>
+                    <!-- <span class="material-symbols-outlined text-[24px] text-secondary">verified</span> -->
                     <p class="font-label text-label-lg text-on-surface">Belum ada data stok kritis.</p>
                     <p class="font-body text-body-sm text-on-surface-variant">Semua barang berada di atas batas minimum.</p>
                 @endforelse
@@ -229,7 +291,7 @@
         <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-5 flex flex-col gap-4 flex-1">
             <header class="flex items-center justify-between gap-2">
                 <h2 class="font-headline text-headline-md text-on-surface">Transaksi Terbaru</h2>
-                <a href="{{ url('/sales') }}" class="px-2.5 py-1 rounded bg-success-container text-on-success-container font-label text-label-md hover:opacity-90">Lihat Semua</a>
+                <a href="{{ url('/sales') }}" class="px-2.5 py-1 rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">Lihat Semua</a>
             </header>
 
             <ul class="divide-y divide-outline-variant">
@@ -239,9 +301,9 @@
                         $trxDate = $trx->tgl_transaksi ? \Illuminate\Support\Carbon::parse($trx->tgl_transaksi)->format('d M Y H:i') : '-';
                     @endphp
                     <li class="py-4 first:pt-0 last:pb-0 flex items-start gap-4">
-                        <span class="w-8 h-8 rounded-sm {{ $isLunas ? 'bg-success-container text-on-success-container' : 'bg-warning-container text-on-warning-container' }} inline-flex items-center justify-center shrink-0 mt-0.5">
+                        <!-- <span class="w-8 h-8 rounded-sm {{ $isLunas ? 'bg-success-container text-on-success-container' : 'bg-warning-container text-on-warning-container' }} inline-flex items-center justify-center shrink-0 mt-0.5">
                             <span class="material-symbols-outlined text-[18px]">{{ $isLunas ? 'check_circle' : 'schedule' }}</span>
-                        </span>
+                        </span> -->
                         <div class="flex-1 min-w-0">
                             <div class="flex items-baseline justify-between gap-2">
                                 <p class="font-mono text-mono-sm text-on-surface truncate">{{ $trx->no_invoice ?? 'NO-INVOICE' }}</p>

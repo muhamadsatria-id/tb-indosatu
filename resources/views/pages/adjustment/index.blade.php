@@ -118,9 +118,9 @@
                         <tr>
                             <td colspan="8" class="px-md py-16 text-center font-body text-body-md font-normal text-on-surface">
                                 <div class="flex flex-col items-center gap-2 max-w-md mx-auto">
-                                    <span class="material-symbols-outlined text-3xl text-on-surface-variant" aria-hidden="true">inventory_2</span>
+                                    <!-- <span class="material-symbols-outlined text-3xl text-on-surface-variant" aria-hidden="true">inventory_2</span> -->
                                     <p class="font-body text-body-md text-on-surface-variant text-pretty">
-                                        Belum ada data adjustment. Klik tombol <strong class="font-label text-on-surface">Tambah Penyesuaian Baru</strong> untuk membuat draft opname.
+                                        Belum ada data adjustment.
                                     </p>
                                 </div>
                             </td>

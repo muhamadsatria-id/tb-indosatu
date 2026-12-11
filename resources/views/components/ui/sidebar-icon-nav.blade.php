@@ -2,7 +2,7 @@
 <aside id="desktopSidebar" class="pos-sidebar hidden md:flex" aria-label="Navigasi utama">
     <a href="{{ url('/dashboard') }}" class="pos-brand" aria-label="TB 39 POS">    
     <span>39</span><i aria-hidden="true"></i>
-    <span class="pos-brand-text pos-nav-label hidden font-bold text-sm tracking-tight pl-2 text-primary dark:text-emerald-400">TB 39 SUKABUMI</span>
+    <span class="pos-brand-text pos-nav-label hidden font-bold text-sm tracking-tight pl-2 text-primary dark:text-emerald-400">TB INDOSATU</span>
     </a>
     <nav class="pos-sidebar-nav">
         @foreach ($items as $nav)
@@ -29,7 +29,7 @@
     <button type="button" class="pos-mobile-backdrop" onclick="toggleMobileSidebar(false)" aria-label="Tutup navigasi"></button>
     <aside class="pos-mobile-panel">
         <div class="pos-mobile-heading">
-            <a href="{{ url('/dashboard') }}" class="pos-mobile-brand"><span class="pos-brand-mini">39</span><span><strong>TB 39 POS</strong><small>Manajemen Toko Bangunan</small></span></a>
+            <a href="{{ url('/dashboard') }}" class="pos-mobile-brand"><span class="pos-brand-mini">39</span><span><strong>TB INDOSATU</strong><small>Manajemen Toko Bangunan</small></span></a>
             <button type="button" class="pos-icon-btn" onclick="toggleMobileSidebar(false)" aria-label="Tutup"><span class="material-symbols-outlined">close</span></button>
         </div>
         <nav class="pos-mobile-nav">

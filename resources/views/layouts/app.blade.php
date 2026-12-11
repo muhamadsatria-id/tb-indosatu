@@ -5,6 +5,8 @@
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Toko Bangunan 39')</title>
+    <link rel="icon" type="image/png" href="{{ asset('logo.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('logo.png') }}">
     @vite([
         'resources/css/app.css',
         'resources/js/app.js',
@@ -175,7 +177,7 @@
         <div class="px-lg mb-lg">
             <div class="flex items-center gap-md">
                 <div class="min-w-0">
-                    <h1 class="font-headline-md text-headline-md font-bold text-primary leading-tight truncate">TB 39 Management</h1>
+                    <h1 class="font-headline-md text-headline-md font-bold text-primary leading-tight truncate">TB INDOSATU</h1>
                     <p class="font-label-md text-[10px] text-on-surface-variant uppercase tracking-widest truncate">Building Materials</p>
                 </div>
             </div>
@@ -209,11 +211,12 @@
         <aside class="relative flex flex-col h-full w-72 bg-surface-container-lowest border-r border-outline-variant py-lg shadow-2xl">
             <div class="px-lg mb-lg flex items-center justify-between">
                 <div class="flex items-center gap-md">
-                    <div class="w-10 h-10 bg-primary rounded-md flex items-center justify-center text-on-primary">
-                        <span class="material-symbols-outlined">architecture</span>
-                    </div>
+                    <img src="{{ asset('logo.png') }}" alt="Logo Toko Bangunan 39" class="w-10 h-10 rounded-md flex items-center justify-center text-on-primary"/>
+                    <!-- <div class="w-10 h-10 rounded-md flex items-center justify-center text-on-primary">
+                        
+                    </div> -->
                     <div>
-                        <h1 class="font-headline-md text-headline-md font-bold text-primary leading-tight">TB 39</h1>
+                        <h1 class="font-headline-md text-headline-md font-bold text-primary leading-tight">TB INDOSATU</h1>
                         <p class="font-label-md text-[10px] text-on-surface-variant uppercase tracking-widest">Management</p>
                     </div>
                 </div>
@@ -277,13 +280,14 @@
                 <div class="relative inline-block text-left" id="userProfileDropdown">
     
     <div onclick="toggleUserDropdown()" class="flex items-center gap-2 cursor-pointer hover:bg-surface-container-low p-1 rounded transition-colors select-none">
-        <div class="w-8 h-8 rounded-sm bg-secondary-container text-on-secondary-container font-label text-label-md flex items-center justify-center shrink-0">
+        <div class="w-8 h-8 rounded-sm bg-primary text-on-primary font-label text-label-md flex items-center justify-center shrink-0">
+
             {{ $activeInitial }}
         </div>
         <div class="hidden lg:block text-left leading-tight">
             <p class="font-label text-label-md text-on-surface">{{ $activeUserName }}</p>
             <p class="font-label text-label-sm text-secondary flex items-center gap-1 uppercase">
-                <span class="w-1.5 h-1.5 rounded-md bg-success inline-block"></span>
+                <!-- <span class="w-1.5 h-1.5 rounded-md bg-success inline-block"></span> -->
                 Online
             </p>
         </div>

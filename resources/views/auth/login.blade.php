@@ -4,104 +4,10 @@
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
     <title>Login | Toko Bangunan 39</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        "on-primary-fixed-variant": "#005236",
-                        "error": "#ba1a1a",
-                        "outline": "#6c7a71",
-                        "on-surface": "#161a14",
-                        "on-secondary-container": "#fefcff",
-                        "secondary": "#3f6212",
-                        "surface-container": "#ebf0e5",
-                        "outline-variant": "#e2e6dc",
-                        "surface-variant": "#e2e6dc",
-                        "on-primary-fixed": "#002113",
-                        "on-tertiary": "#ffffff",
-                        "on-tertiary-fixed-variant": "#842225",
-                        "on-error-container": "#93000a",
-                        "primary-fixed-dim": "#bef264",
-                        "on-secondary": "#ffffff",
-                        "tertiary-container": "#ffdbce",
-                        "on-primary": "#ffffff",
-                        "secondary-fixed-dim": "#adc6ff",
-                        "surface-container-low": "#f2f5ee",
-                        "surface-container-highest": "#e2e6dc",
-                        "surface-tint": "#1b2814",
-                        "surface-bright": "#f7f8f5",
-                        "inverse-on-surface": "#e2e6dc",
-                        "error-container": "#ffdad6",
-                        "inverse-surface": "#1b2814",
-                        "secondary-container": "#3f6212",
-                        "primary-container": "#a3e635",
-                        "on-error": "#ffffff",
-                        "on-surface-variant": "#3c4a42",
-                        "secondary-fixed": "#d8e2ff",
-                        "on-secondary-fixed-variant": "#004395",
-                        "tertiary": "#611e00",
-                        "on-primary-container": "#00422b",
-                        "primary": "#1b2814",
-                        "background": "#f7f8f5",
-                        "surface-container-lowest": "#ffffff",
-                        "on-tertiary-container": "#711419",
-                        "inverse-primary": "#bef264",
-                        "on-background": "#161a14",
-                        "surface-dim": "#e2e6dc",
-                        "surface-container-high": "#e2e6dc",
-                        "primary-fixed": "#a3e635",
-                        "on-tertiary-fixed": "#410005",
-                        "tertiary-fixed-dim": "#ffb3af",
-                        "tertiary-fixed": "#ffdad7",
-                        "surface": "#f7f8f5",
-                        "on-secondary-fixed": "#001a42"
-                    },
-                    borderRadius: {
-                        "DEFAULT": "0.125rem",
-                        "lg": "0.25rem",
-                        "xl": "0.5rem",
-                        "full": "0.75rem"
-                    },
-                    spacing: {
-                        "lg": "24px",
-                        "base": "4px",
-                        "xl": "40px",
-                        "margin-mobile": "16px",
-                        "margin-desktop": "32px",
-                        "xs": "4px",
-                        "sm": "8px",
-                        "gutter": "20px",
-                        "md": "16px"
-                    },
-                    fontFamily: {
-                        "headline-md": ["Inter"],
-                        "headline-xl": ["Inter"],
-                        "body-lg": ["Inter"],
-                        "label-md": ["Inter"],
-                        "headline-lg": ["Inter"],
-                        "label-sm": ["Inter"],
-                        "headline-lg-mobile": ["Inter"],
-                        "body-md": ["Inter"]
-                    },
-                    fontSize: {
-                        "headline-md": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
-                        "headline-xl": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
-                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
-                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
-                        "headline-lg": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
-                        "label-sm": ["11px", {"lineHeight": "14px", "fontWeight": "500"}],
-                        "headline-lg-mobile": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
-                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}]
-                    }
-                }
-            }
-        };
-    </script>
-    
-    <style>
+    <link rel="icon" type="image/png" href="{{ asset('logo.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('logo.png') }}">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])    
+    <!-- <style>
         .glass-overlay {
             background: rgba(255, 255, 255, 0.8);
             backdrop-filter: blur(12px);
@@ -113,7 +19,7 @@
         input:focus {
             box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
         }
-    </style>
+    </style> -->
 </head>
 <body class="bg-surface-dim min-h-screen flex flex-col justify-between p-margin-mobile md:p-margin-desktop relative overflow-y-auto overflow-x-hidden">
 
@@ -127,7 +33,8 @@
             <div class="bg-surface-container-lowest border border-outline-variant shadow-lg rounded-md overflow-hidden animate-in fade-in zoom-in duration-500">
                 
                 <div class="p-lg text-center border-b border-outline-variant/30">
-                    <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">TB 39 Management</h1>
+                    <img src="{{ asset('logo.png') }}" alt="Logo Toko Bangunan 39" class="mx-auto w-16 h-16"/>
+                    <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">TB INDOSATU</h1>
                     <p class="font-body-md text-body-md text-on-surface-variant mt-xs">Building Materials Sales Portal</p>
                 </div>
                 
@@ -193,7 +100,7 @@
             <a class="font-label-md text-label-md hover:text-on-surface transition-colors" href="#" onclick="return false;">System Status</a>
             <a class="font-label-md text-label-md hover:text-on-surface transition-colors" href="#" onclick="return false;">Contact Support</a>
         </div>
-        <p class="font-label-sm text-label-sm text-outline uppercase tracking-widest">© 2024 Toko Bangunan 39 Systems. All Rights Reserved.</p>
+        <p class="font-label-sm text-label-sm text-outline uppercase tracking-widest">© 2026 Toko Bangunan Indosatu Systems. All Rights Reserved. Designed by <a href="https://muhamadsatria.my.id" target="_blank" rel="noopener noreferrer">SARDEVSTUDIO</a>.</p>
     </footer>
 
     <div class="fixed bottom-0 left-0 p-margin-desktop opacity-30 select-none pointer-events-none hidden lg:block">
@@ -228,7 +135,7 @@
         inputs.forEach(input => {
             input.addEventListener('focus', () => {
                 const iconEl = input.parentElement.querySelector('.material-symbols-outlined');
-                if(iconEl) iconEl.style.color = '#a3e635';
+                if(iconEl) iconEl.style.color = '#6b7686';
             });
             input.addEventListener('blur', () => {
                 const iconEl = input.parentElement.querySelector('.material-symbols-outlined');

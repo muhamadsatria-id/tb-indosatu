@@ -182,6 +182,7 @@
     <div class="container">
         @php
         $cetakNominalTotal = $detailGroups->flatten(1)->sum(fn ($detail) => (int) $detail->nominal_tagihan);
+        $cetakBayarTotal = $detailGroups->flatten(1)->sum(fn ($detail) => ($tagihan->status === 'SELESAI' && $detail->bayar > 0) ? (int) $detail->bayar : 0);
         @endphp
 
         <!-- Header Atas (Hanya DATA TAGIHAN di Tengah) -->
@@ -220,11 +221,12 @@
             <thead>
                 <tr>
                     <th style="width: 4%;">NO</th>
-                    <th style="width: 18%;">NO INVOICE</th>
-                    <th style="width: 12%;">TGL INV</th>
-                    <th style="width: 13%;">JATUH TEMPO</th>
-                    <th style="width: 28%;">NAMA TOKO</th>
-                    <th style="width: 15%;">BAYAR</th>
+                    <th style="width: 16%;">NO INVOICE</th>
+                    <th style="width: 11%;">TGL INV</th>
+                    <th style="width: 11%;">JATUH TEMPO</th>
+                    <th style="width: 22%;">NAMA TOKO</th>
+                    <th class="text-right" style="width: 13%;">NOMINAL TAGIHAN</th>
+                    <th style="width: 13%;">BAYAR</th>
                     <th style="width: 10%;">METODE</th>
                 </tr>
             </thead>
@@ -248,7 +250,10 @@
                     <td class="text-left font-body text-body-md font-normal text-on-surface" style="text-transform: uppercase;">
                         {{ $detail->nama_toko }}
                     </td>
-                    <td class="text-left font-body text-body-md font-normal text-on-surface">
+                    <td class="text-right font-body text-body-md font-normal text-on-surface">
+                        Rp {{ number_format((int) $detail->nominal_tagihan, 0, ',', '.') }}
+                    </td>
+                    <td class="text-right font-body text-body-md font-normal text-on-surface">
                         @if($tagihan->status === 'SELESAI' && $detail->bayar > 0)
                         Rp {{ number_format($detail->bayar, 0, ',', '.') }}
                         @endif
@@ -266,7 +271,14 @@
             <tfoot>
                 <tr class="total-row">
                     <td colspan="5" class="text-center font-body text-body-md font-normal text-on-surface" style="padding: 9px; text-transform: uppercase;">TOTAL TAGIHAN</td>
-                    <td class="text-left font-body text-body-md font-normal text-on-surface" style="padding: 9px; font-size: 12px;">Rp {{ number_format($cetakNominalTotal, 0, ',', '.') }}</td>
+                    <td class="text-right font-body text-body-md font-normal text-on-surface" style="padding: 9px; font-size: 12px;">Rp {{ number_format($cetakNominalTotal, 0, ',', '.') }}</td>
+                    <td class="text-right font-body text-body-md font-normal text-on-surface" style="padding: 9px; font-size: 12px;">
+                        @if($cetakBayarTotal > 0)
+                        Rp {{ number_format($cetakBayarTotal, 0, ',', '.') }}
+                        @else
+                        -
+                        @endif
+                    </td>
                     <td></td>
                 </tr>
             </tfoot>
